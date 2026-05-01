@@ -1,6 +1,7 @@
 # Security Agent - Strands SDK with AWS AgentCore
 
-A security verification agent built on Strands SDK using Claude for reasoning, deployable on AWS AgentCore runtime.
+This folder contains v0 base for a security verification agent built on Strands SDK using Claude for reasoning, with documentations deployable on AWS AgentCore runtime.
+Please use and enhance to meet current usecases. 
 
 ## Overview
 
