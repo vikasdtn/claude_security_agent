@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Walkthrough - Security Agent Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-code: #f5f5f5;
+            --text-primary: #2c3e50;
+            --text-secondary: #546e7a;
+            --border-color: #e0e0e0;
+            --accent-color: #5c6bc0;
+            --accent-hover: #3f51b5;
+            --code-text: #c7254e;
+            --nav-width: 280px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--nav-width);
+            background-color: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 200;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .sidebar-header a:hover {
+            color: var(--accent-hover);
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.6rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-left-color: var(--accent-color);
+        }
+
+        .nav-link.active {
+            background-color: var(--bg-secondary);
+            color: var(--accent-color);
+            font-weight: 600;
+            border-left-color: var(--accent-color);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 300;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--nav-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .content {
+            background-color: var(--bg-primary);
+            padding: 3rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        code {
+            background-color: var(--bg-code);
+            color: var(--code-text);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background-color: var(--bg-code);
+            padding: 1.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        pre code {
+            background-color: transparent;
+            color: var(--text-primary);
+            padding: 0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: var(--bg-primary);
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1rem;
+            margin: 1.5rem 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 2rem 0;
+        }
+
+        .note {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --nav-width: 0;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .header {
+                padding-left: 4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem 1rem 1rem 4rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+            }
+
+            pre {
+                padding: 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Documentation</h2>
+            <a href="index.html">← Home</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Getting Started</div>
+            <a href="installation-guide.html" class="nav-link" data-page="installation-guide">Installation Guide</a>
+            <a href="architecture-design.html" class="nav-link" data-page="architecture-design">Architecture Design</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Developer Resources</div>
+            <a href="api-reference.html" class="nav-link" data-page="api-reference">API Reference</a>
+            <a href="developer-guide.html" class="nav-link" data-page="developer-guide">Developer Guide</a>
+            <a href="code-walkthrough.html" class="nav-link" data-page="code-walkthrough">Code Walkthrough</a>
+            <a href="file-guide.html" class="nav-link" data-page="file-guide">File Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Integration</div>
+            <a href="gateway-tools-guide.html" class="nav-link" data-page="gateway-tools-guide">Gateway Tools Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Operations</div>
+            <a href="operational-guide.html" class="nav-link" data-page="operational-guide">Operational Guide</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-content">
+                <h1>Code Walkthrough</h1>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="content">
+<h1>Code Walkthrough</h1>
+<h2>Overview</h2>
+<p><strong>What this document is:</strong> A guided tour through the codebase showing you how everything fits together. Think of it as a map that helps you understand where to look when you need to modify or debug something.</p>
+<p><strong>How to use this:</strong> Start with the Entry Points section to understand how requests flow through the system, then dive into specific sections when you need to work on that part of the code. Each section explains what the code does in plain English before showing the actual code.</p>
+<p><strong>Who should read this:</strong> Developers who need to maintain, extend, or debug the Security Agent. If you're just calling the API, read the API Reference instead.</p>
+<h2>Entry Points</h2>
+<p><strong>What this section covers:</strong> The files that receive incoming requests and start the processing. These are the "front door" of the application.</p>
+<p><strong>Why this matters:</strong> When debugging, start here to trace how a request enters the system. When deploying, these files determine how the agent runs (as a container, CLI tool, etc.).</p>
+<h3>Handler (<code>src/security_agent/handler.py</code>)</h3>
+<p><strong>What it does:</strong> This is the main entry point when the agent runs in AgentCore. Every request from external systems comes through here first.</p>
+<p><strong>How it works:</strong> </p>
+<ol>
+<li>Receives the raw event from AgentCore</li>
+<li>Parses the JSON body</li>
+<li>Gets or creates a singleton agent instance (for performance)</li>
+<li>Routes the request to the agent</li>
+<li>Returns the formatted response</li>
+</ol>
+<p><strong>When to modify:</strong> Change this file if you need to add request logging, modify error handling, or change how responses are formatted.</p>
+<p>The main entry point for AWS Lambda/AgentCore invocations:</p>
+<pre><code>
+def handler(event, context):
+    # Parse incoming event
+    body = event.get(&quot;body&quot;, event)
+    
+    # Get singleton agent instance
+    agent = get_agent()
+    
+    # Process request and return response
+    result = agent.process_request(body)
+    return {&quot;statusCode&quot;: 200, &quot;body&quot;: json.dumps(result)}
+</code></pre>
+<h2>Core Agent (<code>src/security<em>agent/agent/security</em>agent.py</code>)</h2>
+<p><strong>What this section covers:</strong> The brain of the application - the SecurityAgent class that coordinates everything.</p>
+<p><strong>Why this matters:</strong> This is where requests are routed to the right verification mode and where the Strands SDK integrates with Claude. Understanding this file helps you see the big picture of how the agent works.</p>
+<p><strong>Key concepts:</strong></p>
+<ul>
+<li><strong>Singleton pattern</strong>: One agent instance handles multiple requests (faster than creating new instances)</li>
+<li><strong>Mode routing</strong>: Decides whether to use intent verification or execution plan verification</li>
+<li><strong>Tool registration</strong>: Makes external system tools available to Claude</li>
+<li><strong>Memory integration</strong>: Stores interaction history for context</li>
+</ul>
+<h3>Initialization</h3>
+<p><strong>What happens here:</strong> The agent sets up everything it needs to operate - the AI model, tools for external systems, and memory storage.</p>
+<p><strong>Important details:</strong></p>
+<ul>
+<li>Uses Claude via AWS Bedrock (no API keys needed, uses IAM)</li>
+<li>Registers all tools so Claude knows what external systems it can call</li>
+<li>Creates mode handlers for the two verification types</li>
+<li>Sets up memory to track conversation history</li>
+</ul>
+<p><strong>When to modify:</strong> Add new tools here, change the AI model, or modify the system prompt that guides Claude's behavior.</p>
+<pre><code>
+class SecurityAgent:
+    def __init__(self, model_id, region, memory_config):
+        # Initialize Bedrock model
+        self.model = BedrockModel(model_id=model_id, region_name=region)
+        
+        # Register tools
+        self.tools = [get_customer_profile, verify_customer_identity, ...]
+        
+        # Create Strands agent
+        self.agent = Agent(model=self.model, tools=self.tools, system_prompt=SYSTEM_PROMPT)
+        
+        # Initialize mode handlers
+        self.intent_mode = IntentVerificationMode(context)
+        self.execution_plan_mode = ExecutionPlanVerificationMode(context)
+</code></pre>
+<h3>Request Processing</h3>
+<p><strong>What happens here:</strong> Incoming requests are examined and sent to the appropriate verification mode.</p>
+<p><strong>The flow:</strong></p>
+<ol>
+<li>Look at the <code>mode</code> field in the request</li>
+<li>Route to intent verification or execution plan verification</li>
+<li>Return the verification result</li>
+</ol>
+<p><strong>Error handling:</strong> If the mode is unknown or missing, returns an error response instead of crashing.</p>
+<p><strong>When to modify:</strong> Add new verification modes here, or change how requests are validated before processing.</p>
+<pre><code>
+def process_request(self, payload):
+    mode = payload.get(&quot;mode&quot;)
+    
+    if mode == &quot;intent_verification&quot;:
+        return self._process_intent_verification(payload)
+    elif mode == &quot;execution_plan_verification&quot;:
+        return self._process_execution_plan_verification(payload)
+</code></pre>
+<h2>Intent Verification Mode (<code>src/security<em>agent/modes/intent</em>verification.py</code>)</h2>
+<p><strong>What this section covers:</strong> The logic that determines if a customer request is safe to process.</p>
+<p><strong>Why this matters:</strong> This is where security decisions are made. Understanding this code helps you adjust risk thresholds, add new risk factors, or modify what makes a request "high risk."</p>
+<p><strong>Key concepts:</strong></p>
+<ul>
+<li><strong>Risk weights</strong>: Each security concern has a numerical weight (0.0 to 1.0)</li>
+<li><strong>Risk accumulation</strong>: Weights add up to create a total risk score</li>
+<li><strong>Threshold-based decisions</strong>: Score ranges determine if request is approved/rejected</li>
+<li><strong>Missing data handling</strong>: Incomplete requests trigger a "need more info" response</li>
+</ul>
+<h3>Risk Assessment Logic</h3>
+<p><strong>What happens here:</strong> The code examines the customer request and calculates a risk score based on multiple factors.</p>
+<p><strong>How risk scoring works:</strong></p>
+<ol>
+<li>Start with a score of 0.0 (no risk)</li>
+<li>Add weight for each risk factor found (e.g., +0.4 if OTP not verified)</li>
+<li>Compare final score to thresholds to determine risk level</li>
+<li>Generate recommendations based on what risks were found</li>
+</ol>
+<p><strong>Risk factors checked:</strong></p>
+<ul>
+<li><strong>OTP verification</strong> (40% weight): Is the customer's phone verified?</li>
+<li><strong>High-risk intent</strong> (25% weight): Is this a dangerous operation like SIM swap?</li>
+<li><strong>Missing address</strong> (15% weight): Do we have location verification?</li>
+<li><strong>Missing suburb</strong> (10% weight): Additional location data</li>
+</ul>
+<p><strong>When to modify:</strong> Adjust weights to make security stricter or more lenient, add new risk factors, or change what actions are considered "high risk."</p>
+<pre><code>
+def _assess_risk(self, payload):
+    risk_factors = []
+    risk_score = 0.0
+    
+    # Check OTP verification
+    if not payload.sms_otp_verified:
+        risk_factors.append(&quot;SMS OTP not verified&quot;)
+        risk_score += 0.4  # 40% weight
+    
+    # Check for high-risk intent
+    if payload.customer_intent in HIGH_RISK_INTENTS:
+        risk_factors.append(f&quot;High-risk intent: {payload.customer_intent}&quot;)
+        risk_score += 0.25  # 25% weight
+    
+    # Calculate risk level
+    risk_level = self._calculate_risk_level(risk_score)
+    
+    return RiskAssessmentResponse(
+        risk_level=risk_level,
+        risk_score=risk_score,
+        risk_factors=risk_factors,
+        recommendations=recommendations
+    )
+</code></pre>
+<h3>Risk Level Thresholds</h3>
+<p><strong>What this does:</strong> Converts a numerical score into a human-readable risk level.</p>
+<p><strong>The thresholds:</strong></p>
+<ul>
+<li><strong>0.0 - 0.29</strong>: LOW risk (safe to proceed)</li>
+<li><strong>0.3 - 0.49</strong>: MEDIUM risk (proceed with caution)</li>
+<li><strong>0.5 - 0.69</strong>: HIGH risk (requires review)</li>
+<li><strong>0.7 - 1.0</strong>: CRITICAL risk (reject)</li>
+</ul>
+<p><strong>Why these numbers:</strong> Based on telco industry best practices for fraud prevention. Adjust these if you're getting too many false positives or false negatives.</p>
+<p><strong>When to modify:</strong> If legitimate requests are being rejected (thresholds too strict) or fraudulent requests are getting through (thresholds too lenient).</p>
+<pre><code>
+def _calculate_risk_level(self, score):
+    if score &gt;= 0.7:
+        return RiskLevel.CRITICAL
+    elif score &gt;= 0.5:
+        return RiskLevel.HIGH
+    elif score &gt;= 0.3:
+        return RiskLevel.MEDIUM
+    return RiskLevel.LOW
+</code></pre>
+<h2>Execution Plan Verification (<code>src/security<em>agent/modes/execution</em>plan_verification.py</code>)</h2>
+<p><strong>What this section covers:</strong> The code that analyzes multi-step execution plans for security risks.</p>
+<p><strong>Why this matters:</strong> This prevents dangerous sequences of operations from being executed. Even if individual steps are safe, combining them might create security vulnerabilities.</p>
+<p><strong>Key concepts:</strong></p>
+<ul>
+<li><strong>Step-by-step analysis</strong>: Each action in the plan is examined individually</li>
+<li><strong>Sensitive data tracking</strong>: Monitors what data is accessed and modified</li>
+<li><strong>Cross-system consistency</strong>: Flags operations that modify multiple systems</li>
+<li><strong>Customer experience impact</strong>: Identifies operations that might disrupt service</li>
+</ul>
+<p><strong>When to modify:</strong> Add new high-risk actions, adjust risk weights, or add new types of security checks.</p>
+<h3>Step Analysis</h3>
+<p><strong>What this does:</strong> Examines each step in the execution plan and assigns risk scores.</p>
+<p><strong>How it works:</strong></p>
+<ol>
+<li>Loop through each step in the plan</li>
+<li>Check if the action is in the HIGH<em>RISK</em>ACTIONS list (sim<em>swap, payment</em>method_update, etc.)</li>
+<li>Check if sensitive data is being accessed (SSN, payment info, etc.)</li>
+<li>Add up risk scores for each issue found</li>
+</ol>
+<p><strong>Risk weights:</strong></p>
+<ul>
+<li>High-risk action: +0.15 per action</li>
+<li>Sensitive data access: +0.1 per sensitive field</li>
+</ul>
+<p><strong>When to modify:</strong> Add new actions to HIGH<em>RISK</em>ACTIONS or new fields to SENSITIVE<em>DATA</em>FIELDS based on your security requirements.</p>
+<pre><code>
+def _analyze_steps(self, steps):
+    for step in steps:
+        # Check for high-risk actions
+        if step.action in HIGH_RISK_ACTIONS:
+            factors.append(f&quot;High-risk action: {step.action}&quot;)
+            score += 0.15
+        
+        # Check sensitive data access
+        if step.data_accessed:
+            sensitive = set(step.data_accessed) &amp; SENSITIVE_DATA_FIELDS
+            if sensitive:
+                factors.append(f&quot;Sensitive data access: {sensitive}&quot;)
+                score += 0.1 * len(sensitive)
+</code></pre>
+<h3>Data Exposure Check</h3>
+<p><strong>What this does:</strong> Identifies when sensitive customer data is being accessed or modified.</p>
+<p><strong>Why this matters:</strong> Accessing sensitive data increases fraud risk and requires additional audit logging.</p>
+<p><strong>Sensitive data fields:</strong></p>
+<ul>
+<li><code>ssn</code>: Social Security Number</li>
+<li><code>payment_info</code>: Credit card, bank account</li>
+<li><code>password</code>: Account passwords</li>
+<li><code>security_question</code>: Security question answers</li>
+</ul>
+<p><strong>What happens:</strong> If sensitive data is detected, the agent adds recommendations like "Require dual approval" or "Enable audit logging."</p>
+<p><strong>When to modify:</strong> Add new sensitive fields specific to your business (e.g., medical records, financial data).</p>
+<h3>Data Consistency Check</h3>
+<p><strong>What this does:</strong> Detects when the plan modifies data in multiple systems, which can lead to inconsistencies.</p>
+<p><strong>Real-world example:</strong> Updating a customer's address in Salesforce but not in the billing system. Now the systems are out of sync.</p>
+<p><strong>How it works:</strong></p>
+<ol>
+<li>Track which systems are being modified</li>
+<li>If more than one system is modified, flag it as a risk</li>
+<li>Recommend implementing transaction rollback or consistency checks</li>
+</ol>
+<p><strong>Why this matters:</strong> Data inconsistencies cause customer service issues and can lead to billing errors or service disruptions.</p>
+<p><strong>When to modify:</strong> Add specific consistency rules for your systems (e.g., "address changes must update both CRM and billing").</p>
+<pre><code>
+def _check_data_consistency(self, steps):
+    modified_systems = set()
+    
+    for step in steps:
+        if step.target_system and step.data_modified:
+            modified_systems.add(step.target_system)
+    
+    # Flag multi-system modifications
+    if len(modified_systems) &gt; 1:
+        factors.append(&quot;Data modifications across multiple systems&quot;)
+        recommendations.append(&quot;Implement transaction rollback capability&quot;)
+</code></pre>
+<h3>Customer Experience Impact</h3>
+<p><strong>What this does:</strong> Identifies operations that might disrupt customer service.</p>
+<p><strong>Examples of CX impact:</strong></p>
+<ul>
+<li>Service suspension during account changes</li>
+<li>Temporary loss of connectivity during SIM swap</li>
+<li>Billing interruptions during payment method updates</li>
+</ul>
+<p><strong>How it works:</strong> Checks if the plan includes actions known to impact service, and recommends notifying the customer or scheduling during maintenance windows.</p>
+<p><strong>When to modify:</strong> Add actions specific to your services that impact customers (e.g., network configuration changes, service migrations).</p>
+<h2>Tools (<code>src/security_agent/tools/</code>)</h2>
+<p><strong>What this section covers:</strong> The tool functions that connect the agent to external systems.</p>
+<p><strong>Why tools matter:</strong> These are the agent's "hands" - they let it interact with Salesforce, Confluence, billing systems, and ServiceNow.</p>
+<p><strong>How tools work:</strong></p>
+<ol>
+<li>Agent decides it needs information (e.g., customer profile)</li>
+<li>Strands SDK calls the appropriate tool function</li>
+<li>Tool function returns a request specification</li>
+<li>AgentCore Gateway executes the actual API call</li>
+<li>Result is returned to the agent</li>
+</ol>
+<p><strong>Important:</strong> Tools don't make direct API calls - they return specifications that AgentCore Gateway executes. This keeps credentials secure and centralizes external system access.</p>
+<h3>Tool Definition Pattern</h3>
+<p><strong>What this shows:</strong> The standard pattern for defining a tool that the agent can use.</p>
+<p><strong>Key elements:</strong></p>
+<ul>
+<li><code>@tool</code> decorator: Registers the function with Strands SDK</li>
+<li>Docstring: Tells the agent what the tool does (Claude reads this!)</li>
+<li>Type hints: Specify parameter types for validation</li>
+<li>Return dict: Specifies what API call to make</li>
+</ul>
+<p><strong>How the agent uses tools:</strong></p>
+<ol>
+<li>Claude reads the docstring to understand what the tool does</li>
+<li>When it needs that functionality, it calls the tool with appropriate parameters</li>
+<li>The tool returns a specification (not actual data)</li>
+<li>AgentCore Gateway executes the specification and returns real data</li>
+</ol>
+<p><strong>When to add new tools:</strong> When you need to integrate with a new external system or add new functionality to existing systems.</p>
+<pre><code>
+from strands import tool
+
+@tool
+def get_customer_profile(customer_id: str) -&gt; dict:
+    &quot;&quot;&quot;
+    Retrieve customer profile from Salesforce via AgentCore Gateway.
+    
+    Args:
+        customer_id: Unique customer identifier
+        
+    Returns:
+        Customer profile data
+    &quot;&quot;&quot;
+    return {
+        &quot;tool&quot;: &quot;salesforce_get_customer_profile&quot;,
+        &quot;customer_id&quot;: customer_id,
+        &quot;gateway_endpoint&quot;: &quot;/salesforce/customer/profile&quot;
+    }
+</code></pre>
+<h2>Data Models (<code>src/security_agent/models/payloads.py</code>)</h2>
+<p><strong>What this section covers:</strong> The data structures that define request and response formats.</p>
+<p><strong>Why models matter:</strong> They ensure data consistency, validate inputs, and make the code easier to understand.</p>
+<p><strong>Key concepts:</strong></p>
+<ul>
+<li><strong>Dataclasses</strong>: Python's way of defining structured data</li>
+<li><strong>Validation</strong>: Checking that required fields are present</li>
+<li><strong>Type safety</strong>: Ensuring fields have the correct data type</li>
+</ul>
+<p><strong>When to modify:</strong> Add new fields to support additional verification criteria, or create new models for new verification modes.</p>
+<h3>Payload Validation</h3>
+<p><strong>What this does:</strong> Checks if a request has all required fields before processing.</p>
+<p><strong>How it works:</strong></p>
+<ol>
+<li><code>get<em>missing</em>fields()</code> checks which required fields are None</li>
+<li><code>is_complete()</code> returns True only if all required fields are present</li>
+<li>If incomplete, the agent returns a "pending_info" response</li>
+</ol>
+<p><strong>Why this matters:</strong> Prevents the agent from making security decisions with incomplete information.</p>
+<p><strong>Example:</strong> If <code>sms<em>otp</em>verified</code> is missing, the agent can't assess authentication risk, so it asks for that field.</p>
+<p><strong>When to modify:</strong> Change the <code>required</code> list to add or remove required fields based on your security requirements.</p>
+<pre><code>
+@dataclass
+class IntentVerificationPayload:
+    customer_id: Optional[str] = None
+    sms_otp_verified: Optional[bool] = None
+    customer_intent: Optional[str] = None
+    
+    def get_missing_fields(self) -&gt; List[str]:
+        required = [&quot;customer_id&quot;, &quot;sms_otp_verified&quot;, &quot;customer_intent&quot;]
+        return [f for f in required if getattr(self, f) is None]
+    
+    def is_complete(self) -&gt; bool:
+        return len(self.get_missing_fields()) == 0
+</code></pre>
+<h2>Memory Module</h2>
+<p><strong>What this section covers:</strong> How the agent stores and retrieves interaction history.</p>
+<p><strong>Why memory matters:</strong> Allows the agent to remember previous interactions with a customer, providing context for better security decisions.</p>
+<p><strong>Storage:</strong> Uses DynamoDB to persist interactions across requests.</p>
+<p><strong>Use cases:</strong></p>
+<ul>
+<li>Track repeated failed verification attempts (fraud indicator)</li>
+<li>Remember previous risk assessments for the same customer</li>
+<li>Maintain conversation context across multiple requests</li>
+</ul>
+<p><strong>When to modify:</strong> Add new query methods for specific retrieval patterns, or change what data is stored.</p>
+<h3>Interaction Storage</h3>
+<p><strong>What this does:</strong> Saves each interaction to DynamoDB for future reference.</p>
+<p><strong>What gets stored:</strong></p>
+<ul>
+<li>Session ID</li>
+<li>Customer ID</li>
+<li>Request payload</li>
+<li>Risk assessment result</li>
+<li>Timestamp</li>
+</ul>
+<p><strong>How to use it:</strong></p>
+<ul>
+<li><code>store(data)</code>: Save a new interaction</li>
+<li><code>retrieve(query)</code>: Find interactions matching criteria</li>
+<li><code>get<em>session</em>history(session_id)</code>: Get all interactions for a session</li>
+</ul>
+<p><strong>Example use case:</strong> If a customer calls back about the same issue, the agent can retrieve the previous interaction and provide consistent responses.</p>
+<p><strong>When to modify:</strong> Add indexing for faster queries, or add new retrieval methods for specific use cases.</p>
+<pre><code>
+class AgentCoreMemory:
+    def store(self, data):
+        self.interactions.append(data)
+    
+    def retrieve(self, query):
+        return [i for i in self.interactions 
+                if all(i.get(k) == v for k, v in query.items())]
+    
+    def get_session_history(self, session_id):
+        return [i for i in self.interactions 
+                if i.get(&quot;session_id&quot;) == session_id]
+</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Highlight current page in navigation
+        const currentPage = window.location.pathname.split('/').pop().replace('.html', '');
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            if (link.getAttribute('data-page') === currentPage) {
+                link.classList.add('active');
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1024 && 
+                !sidebar.contains(event.target) && 
+                !toggle.contains(event.target) &&
+                sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  security-agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: security-agent:latest
+    container_name: security-agent
+    environment:
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - BEDROCK_MODEL_ID=${BEDROCK_MODEL_ID:-anthropic.claude-3-5-sonnet-20241022-v2:0}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - AGENTCORE_GATEWAY_URL=${AGENTCORE_GATEWAY_URL}
+      - MEMORY_TABLE=${MEMORY_TABLE:-security-agent-memory}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ~/.aws:/home/agent/.aws:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped

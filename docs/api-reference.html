@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Reference - Security Agent Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-code: #f5f5f5;
+            --text-primary: #2c3e50;
+            --text-secondary: #546e7a;
+            --border-color: #e0e0e0;
+            --accent-color: #5c6bc0;
+            --accent-hover: #3f51b5;
+            --code-text: #c7254e;
+            --nav-width: 280px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--nav-width);
+            background-color: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 200;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .sidebar-header a:hover {
+            color: var(--accent-hover);
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.6rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-left-color: var(--accent-color);
+        }
+
+        .nav-link.active {
+            background-color: var(--bg-secondary);
+            color: var(--accent-color);
+            font-weight: 600;
+            border-left-color: var(--accent-color);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 300;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--nav-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .content {
+            background-color: var(--bg-primary);
+            padding: 3rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        code {
+            background-color: var(--bg-code);
+            color: var(--code-text);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background-color: var(--bg-code);
+            padding: 1.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        pre code {
+            background-color: transparent;
+            color: var(--text-primary);
+            padding: 0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: var(--bg-primary);
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1rem;
+            margin: 1.5rem 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 2rem 0;
+        }
+
+        .note {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --nav-width: 0;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .header {
+                padding-left: 4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem 1rem 1rem 4rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+            }
+
+            pre {
+                padding: 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Documentation</h2>
+            <a href="index.html">← Home</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Getting Started</div>
+            <a href="installation-guide.html" class="nav-link" data-page="installation-guide">Installation Guide</a>
+            <a href="architecture-design.html" class="nav-link" data-page="architecture-design">Architecture Design</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Developer Resources</div>
+            <a href="api-reference.html" class="nav-link" data-page="api-reference">API Reference</a>
+            <a href="developer-guide.html" class="nav-link" data-page="developer-guide">Developer Guide</a>
+            <a href="code-walkthrough.html" class="nav-link" data-page="code-walkthrough">Code Walkthrough</a>
+            <a href="file-guide.html" class="nav-link" data-page="file-guide">File Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Integration</div>
+            <a href="gateway-tools-guide.html" class="nav-link" data-page="gateway-tools-guide">Gateway Tools Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Operations</div>
+            <a href="operational-guide.html" class="nav-link" data-page="operational-guide">Operational Guide</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-content">
+                <h1>API Reference</h1>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="content">
+<h1>API Reference</h1>
+<h2>Overview</h2>
+<p><strong>What this document is:</strong> This is a technical reference for developers who need to call the Security Agent from their applications. Think of it as a cookbook with recipes for making requests to the agent.</p>
+<p><strong>How to use this:</strong> Find the section that matches what you're trying to do (verify a customer intent or check an execution plan), copy the example code, and modify it with your actual data. All examples show both the request format and what response you'll get back.</p>
+<p>The Security Agent exposes a single endpoint that accepts JSON payloads for verification requests. The agent operates in two modes based on the <code>mode</code> field in the payload.</p>
+<h2>Base URL</h2>
+<p><strong>What this means:</strong> This is the web address where your Security Agent lives. Every request you make will go to this URL.</p>
+<p><strong>How to use this:</strong> Replace <code><service-name></code> with your actual service name (like "security-agent-dev") and <code><region></code> with your AWS region (like "us-east-1"). You'll get the exact URL from your Terraform deployment output.</p>
+<pre><code>
+AgentCore Runtime: https://&lt;service-name&gt;.agentcore.&lt;region&gt;.amazonaws.com
+Example: https://security-agent-dev.agentcore.us-east-1.amazonaws.com
+</code></pre>
+<h2>Authentication</h2>
+<p><strong>What this means:</strong> You can't just call the agent - you need to prove you're allowed to. AWS uses a signing process called SigV4 that acts like a digital signature on your request.</p>
+<p><strong>How to use this:</strong> Use AWS SDKs (boto3 for Python, AWS SDK for JavaScript) which handle signing automatically, or use the AWS CLI. Don't try to implement SigV4 signing yourself - it's complex and error-prone.</p>
+<p>Authentication is handled by AWS IAM using SigV4 signing. Callers must have appropriate IAM permissions to invoke the AgentCore service with <code>agentcore:InvokeService</code> action.</p>
+<h2>Request Format</h2>
+<p>All requests must be JSON with <code>Content-Type: application/json</code>.</p>
+<hr>
+<h2>Intent Verification Mode</h2>
+<p><strong>What this does:</strong> This mode checks if a customer request is safe to process. For example, if someone calls asking to change their SIM card, this mode verifies their identity and assesses the security risk before allowing the change.</p>
+<p><strong>When to use this:</strong> Call this mode whenever you receive a customer request from Amazon Connect or any other channel. It acts as a security checkpoint before you process the actual request.</p>
+<p><strong>What you get back:</strong> A risk assessment (low/medium/high/critical) and a decision (approved/rejected/needs more info). Use this to decide whether to proceed with the customer's request or ask for additional verification.</p>
+<p>Validates customer intent payloads from Amazon Connect.</p>
+<h3>Request</h3>
+<p><strong>What to send:</strong> A JSON object with customer information and what they're trying to do. Think of it as filling out a form with the customer's details.</p>
+<p><strong>Required fields:</strong> You must include <code>mode</code>, <code>customer<em>id</code>, <code>sms</em>otp<em>verified</code>, and <code>customer</em>intent</code>. Optional fields like <code>suburb</code> and <code>address</code> help improve verification accuracy.</p>
+<p><strong>Tips:</strong> Always include as much information as you have. More data = better security assessment. If you're missing required fields, the agent will tell you what's needed.</p>
+<pre><code>
+{
+  &quot;mode&quot;: &quot;intent_verification&quot;,
+  &quot;customer_id&quot;: &quot;string&quot;,
+  &quot;sms_otp_verified&quot;: boolean,
+  &quot;suburb&quot;: &quot;string (optional)&quot;,
+  &quot;address&quot;: &quot;string (optional)&quot;,
+  &quot;customer_intent&quot;: &quot;string&quot;,
+  &quot;session_id&quot;: &quot;string (optional)&quot;,
+  &quot;timestamp&quot;: &quot;string (optional, ISO 8601)&quot;
+}
+</code></pre>
+<h3>Fields</h3>
+<table>
+<thead><tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>mode</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Must be <code>"intent_verification"</code></td>
+</tr>
+<tr>
+<td><code>customer_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Unique customer identifier</td>
+</tr>
+<tr>
+<td><code>sms<em>otp</em>verified</code></td>
+<td>boolean</td>
+<td>Yes</td>
+<td>Whether SMS OTP was verified</td>
+</tr>
+<tr>
+<td><code>suburb</code></td>
+<td>string</td>
+<td>No</td>
+<td>Customer suburb for verification</td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td>string</td>
+<td>No</td>
+<td>Customer address for verification</td>
+</tr>
+<tr>
+<td><code>customer_intent</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Customer's requested action</td>
+</tr>
+<tr>
+<td><code>session_id</code></td>
+<td>string</td>
+<td>No</td>
+<td>Session identifier for tracking</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td>string</td>
+<td>No</td>
+<td>Request timestamp (ISO 8601)</td>
+</tr>
+<h3>Response</h3>
+<p><strong>What you get back:</strong> A JSON object telling you if the request is safe to proceed, along with a detailed risk analysis.</p>
+<p><strong>How to use the response:</strong></p>
+<ul>
+<li>Check <code>status</code> first: "approved" means go ahead, "rejected" means stop, "pending_info" means ask for more details</li>
+<li>Look at <code>risk_level</code> to understand severity: "low" is safe, "critical" is dangerous</li>
+<li>Read <code>risk_factors</code> to understand what triggered the assessment</li>
+<li>Follow <code>recommendations</code> to improve security</li>
+</ul>
+<p><strong>Decision tree:</strong></p>
+<ul>
+<li><code>approved</code> → Process the customer request</li>
+<li><code>rejected</code> → Deny the request and explain why</li>
+<li><code>pending<em>info</code> → Ask customer for the missing information listed in <code>missing</em>fields</code></li>
+<li><code>requires_review</code> → Escalate to a human supervisor</li>
+</ul>
+<pre><code>
+{
+  &quot;status&quot;: &quot;approved|rejected|pending_info|requires_review&quot;,
+  &quot;message&quot;: &quot;string&quot;,
+  &quot;session_id&quot;: &quot;string&quot;,
+  &quot;risk_assessment&quot;: {
+    &quot;risk_level&quot;: &quot;low|medium|high|critical&quot;,
+    &quot;risk_score&quot;: 0.0-1.0,
+    &quot;risk_factors&quot;: [&quot;string&quot;],
+    &quot;recommendations&quot;: [&quot;string&quot;]
+  },
+  &quot;missing_fields&quot;: [&quot;string&quot;],
+  &quot;metadata&quot;: {}
+}
+</code></pre>
+<h3>Example: Complete Payload</h3>
+<pre><code>
+# Request using AWS CLI with SigV4 signing
+AGENTCORE_ENDPOINT=&quot;https://security-agent-dev.agentcore.us-east-1.amazonaws.com&quot;
+
+aws agentcore invoke-service \
+  --service-name security-agent-dev \
+  --region us-east-1 \
+  --payload &#39;{
+    &quot;mode&quot;: &quot;intent_verification&quot;,
+    &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+    &quot;sms_otp_verified&quot;: true,
+    &quot;suburb&quot;: &quot;Sydney&quot;,
+    &quot;address&quot;: &quot;123 Main Street&quot;,
+    &quot;customer_intent&quot;: &quot;plan_upgrade&quot;,
+    &quot;session_id&quot;: &quot;SESSION-001&quot;
+  }&#39; \
+  --output-file response.json
+
+# Or using curl with AWS SigV4
+curl -X POST $AGENTCORE_ENDPOINT \
+  --aws-sigv4 &quot;aws:amz:us-east-1:agentcore&quot; \
+  --user &quot;$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{
+    &quot;mode&quot;: &quot;intent_verification&quot;,
+    &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+    &quot;sms_otp_verified&quot;: true,
+    &quot;suburb&quot;: &quot;Sydney&quot;,
+    &quot;address&quot;: &quot;123 Main Street&quot;,
+    &quot;customer_intent&quot;: &quot;plan_upgrade&quot;,
+    &quot;session_id&quot;: &quot;SESSION-001&quot;
+  }&#39;
+
+# Response
+{
+  &quot;status&quot;: &quot;approved&quot;,
+  &quot;message&quot;: &quot;Intent verified successfully with acceptable risk level.&quot;,
+  &quot;session_id&quot;: &quot;SESSION-001&quot;,
+  &quot;risk_assessment&quot;: {
+    &quot;risk_level&quot;: &quot;low&quot;,
+    &quot;risk_score&quot;: 0.25,
+    &quot;risk_factors&quot;: [&quot;High-risk intent: plan_upgrade&quot;],
+    &quot;recommendations&quot;: [&quot;Perform additional identity verification&quot;]
+  },
+  &quot;metadata&quot;: {
+    &quot;mode&quot;: &quot;intent_verification&quot;
+  }
+}
+</code></pre>
+<h3>Example: Incomplete Payload</h3>
+<p><strong>What this example shows:</strong> What happens when you forget to include required fields in your request.</p>
+<p><strong>When this happens:</strong> If you're missing <code>sms<em>otp</em>verified</code> or <code>customer_intent</code>, the agent can't make a security decision.</p>
+<p><strong>What to do:</strong> Look at the <code>missing_fields</code> array in the response, collect that information from the customer, and make a new request with the complete data.</p>
+<p><strong>Real-world scenario:</strong> A customer calls in but hasn't completed SMS verification yet. The agent tells you to verify their phone before proceeding.</p>
+<pre><code>
+# Request using curl
+curl -X POST $AGENTCORE_ENDPOINT/invoke \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{
+    &quot;mode&quot;: &quot;intent_verification&quot;,
+    &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+    &quot;session_id&quot;: &quot;SESSION-002&quot;
+  }&#39;
+
+# Response
+{
+  &quot;status&quot;: &quot;pending_info&quot;,
+  &quot;message&quot;: &quot;Additional information required: sms_otp_verified, customer_intent&quot;,
+  &quot;session_id&quot;: &quot;SESSION-002&quot;,
+  &quot;missing_fields&quot;: [&quot;sms_otp_verified&quot;, &quot;customer_intent&quot;],
+  &quot;metadata&quot;: {
+    &quot;mode&quot;: &quot;intent_verification&quot;,
+    &quot;reason&quot;: &quot;incomplete_payload&quot;
+  }
+}
+</code></pre>
+<h3>Example: High-Risk Intent</h3>
+<p><strong>What this example shows:</strong> A dangerous request that gets rejected for security reasons.</p>
+<p><strong>Why it's rejected:</strong> SIM swap is a common fraud technique, and this request has multiple red flags (no OTP verification, missing address, missing suburb).</p>
+<p><strong>What to do:</strong> Follow the <code>recommendations</code> in the response. In this case, you need to verify the customer's identity more thoroughly before allowing a SIM swap.</p>
+<p><strong>Security note:</strong> Never override a "rejected" status without additional verification. These rejections prevent fraud and protect customers.</p>
+<pre><code>
+# Request using curl
+curl -X POST $AGENTCORE_ENDPOINT/invoke \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{
+    &quot;mode&quot;: &quot;intent_verification&quot;,
+    &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+    &quot;sms_otp_verified&quot;: false,
+    &quot;customer_intent&quot;: &quot;sim_swap&quot;,
+    &quot;session_id&quot;: &quot;SESSION-003&quot;
+  }&#39;
+
+# Response
+{
+  &quot;status&quot;: &quot;rejected&quot;,
+  &quot;message&quot;: &quot;Intent rejected due to critical risk factors: SMS OTP not verified, High-risk intent: sim_swap&quot;,
+  &quot;session_id&quot;: &quot;SESSION-003&quot;,
+  &quot;risk_assessment&quot;: {
+    &quot;risk_level&quot;: &quot;critical&quot;,
+    &quot;risk_score&quot;: 0.8,
+    &quot;risk_factors&quot;: [
+      &quot;SMS OTP not verified&quot;,
+      &quot;High-risk intent: sim_swap&quot;,
+      &quot;Address not provided&quot;,
+      &quot;Suburb not provided&quot;
+    ],
+    &quot;recommendations&quot;: [
+      &quot;Request SMS OTP verification&quot;,
+      &quot;Perform additional identity verification&quot;,
+      &quot;Request address verification&quot;
+    ]
+  }
+}
+</code></pre>
+<hr>
+<h2>Execution Plan Verification Mode</h2>
+<p><strong>What this does:</strong> This mode reviews a series of actions (an execution plan) before they're performed. It's like having a security expert review a checklist of operations to spot potential problems.</p>
+<p><strong>When to use this:</strong> Before your orchestrator agent executes a multi-step workflow, send the plan here first. This catches issues like accessing too much sensitive data, making changes across multiple systems that could get out of sync, or actions that might disrupt customer service.</p>
+<p><strong>What you get back:</strong> An analysis of each step in the plan, identifying security risks, data exposure concerns, and customer experience impacts. Use this to modify the plan or add safeguards before execution.</p>
+<p><strong>Real-world example:</strong> If your orchestrator plans to update a customer's address in 3 different systems, this mode will flag that you need data consistency checks to ensure all systems stay in sync.</p>
+<p>Validates orchestrator execution plans for security risks.</p>
+<h3>Request</h3>
+<pre><code>
+{
+  &quot;mode&quot;: &quot;execution_plan_verification&quot;,
+  &quot;plan_id&quot;: &quot;string&quot;,
+  &quot;orchestrator_id&quot;: &quot;string&quot;,
+  &quot;customer_id&quot;: &quot;string&quot;,
+  &quot;intent&quot;: &quot;string&quot;,
+  &quot;steps&quot;: [
+    {
+      &quot;step_id&quot;: &quot;string&quot;,
+      &quot;agent_name&quot;: &quot;string&quot;,
+      &quot;action&quot;: &quot;string&quot;,
+      &quot;target_system&quot;: &quot;string (optional)&quot;,
+      &quot;data_accessed&quot;: [&quot;string&quot;] (optional),
+      &quot;data_modified&quot;: [&quot;string&quot;] (optional),
+      &quot;parameters&quot;: {} (optional)
+    }
+  ],
+  &quot;context&quot;: {} (optional)
+}
+</code></pre>
+<h3>Fields</h3>
+<tr>
+<td>Field</td>
+<td>Type</td>
+<td>Required</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>-------</td>
+<td>------</td>
+<td>----------</td>
+<td>-------------</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Must be <code>"execution<em>plan</em>verification"</code></td>
+</tr>
+<tr>
+<td><code>plan_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Unique plan identifier</td>
+</tr>
+<tr>
+<td><code>orchestrator_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Orchestrator agent identifier</td>
+</tr>
+<tr>
+<td><code>customer_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Customer identifier</td>
+</tr>
+<tr>
+<td><code>intent</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Customer intent being fulfilled</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td>array</td>
+<td>Yes</td>
+<td>Execution steps</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>object</td>
+<td>No</td>
+<td>Additional context</td>
+</tr>
+<h3>Step Fields</h3>
+<tr>
+<td>Field</td>
+<td>Type</td>
+<td>Required</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>-------</td>
+<td>------</td>
+<td>----------</td>
+<td>-------------</td>
+</tr>
+<tr>
+<td><code>step_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Step identifier</td>
+</tr>
+<tr>
+<td><code>agent_name</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Utility agent name</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Action to perform</td>
+</tr>
+<tr>
+<td><code>target_system</code></td>
+<td>string</td>
+<td>No</td>
+<td>Target system (salesforce, billing, etc.)</td>
+</tr>
+<tr>
+<td><code>data_accessed</code></td>
+<td>array</td>
+<td>No</td>
+<td>Data fields being read</td>
+</tr>
+<tr>
+<td><code>data_modified</code></td>
+<td>array</td>
+<td>No</td>
+<td>Data fields being modified</td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>object</td>
+<td>No</td>
+<td>Action parameters</td>
+</tr>
+<h3>Response</h3>
+<pre><code>
+{
+  &quot;status&quot;: &quot;approved|rejected|requires_review&quot;,
+  &quot;message&quot;: &quot;string&quot;,
+  &quot;session_id&quot;: &quot;string (plan_id)&quot;,
+  &quot;risk_assessment&quot;: {
+    &quot;risk_level&quot;: &quot;low|medium|high|critical&quot;,
+    &quot;risk_score&quot;: 0.0-1.0,
+    &quot;risk_factors&quot;: [&quot;string&quot;],
+    &quot;recommendations&quot;: [&quot;string&quot;],
+    &quot;details&quot;: {
+      &quot;plan_id&quot;: &quot;string&quot;,
+      &quot;customer_id&quot;: &quot;string&quot;,
+      &quot;intent&quot;: &quot;string&quot;,
+      &quot;analyzed_steps&quot;: number,
+      &quot;high_risk_steps&quot;: number
+    }
+  },
+  &quot;metadata&quot;: {
+    &quot;mode&quot;: &quot;execution_plan_verification&quot;,
+    &quot;orchestrator_id&quot;: &quot;string&quot;,
+    &quot;step_count&quot;: number
+  }
+}
+</code></pre>
+<h3>Example: Low-Risk Plan</h3>
+<p><strong>What this example shows:</strong> A safe execution plan that gets approved.</p>
+<p><strong>Why it's approved:</strong> Reading a customer's balance is low-risk - it doesn't modify data, doesn't access sensitive information like SSN or payment details, and only touches one system.</p>
+<p><strong>When to use this:</strong> Before executing any multi-step workflow, send the plan here for verification. Even if you think it's safe, let the agent check.</p>
+<p><strong>Best practice:</strong> Always verify plans before execution, even for seemingly simple operations. The agent might catch edge cases you didn't consider.</p>
+<pre><code>
+# Request using AWS CLI
+aws bedrock-agent-runtime invoke-agent \
+  --agent-id &lt;agent-id&gt; \
+  --agent-alias-id &lt;alias-id&gt; \
+  --session-id PLAN-001 \
+  --input-text &#39;{
+    &quot;mode&quot;: &quot;execution_plan_verification&quot;,
+    &quot;plan_id&quot;: &quot;PLAN-001&quot;,
+    &quot;orchestrator_id&quot;: &quot;ORCH-001&quot;,
+    &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+    &quot;intent&quot;: &quot;balance_inquiry&quot;,
+    &quot;steps&quot;: [
+      {
+        &quot;step_id&quot;: &quot;1&quot;,
+        &quot;agent_name&quot;: &quot;billing-agent&quot;,
+        &quot;action&quot;: &quot;get_balance&quot;,
+        &quot;target_system&quot;: &quot;billing&quot;,
+        &quot;data_accessed&quot;: [&quot;balance&quot;, &quot;due_date&quot;]
+      }
+    ]
+  }&#39; \
+  --output-file response.json
+
+# Response
+{
+  &quot;status&quot;: &quot;approved&quot;,
+  &quot;message&quot;: &quot;Execution plan verified successfully.&quot;,
+  &quot;session_id&quot;: &quot;PLAN-001&quot;,
+  &quot;risk_assessment&quot;: {
+    &quot;risk_level&quot;: &quot;low&quot;,
+    &quot;risk_score&quot;: 0.1,
+    &quot;risk_factors&quot;: [],
+    &quot;recommendations&quot;: [],
+    &quot;details&quot;: {
+      &quot;plan_id&quot;: &quot;PLAN-001&quot;,
+      &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+      &quot;intent&quot;: &quot;balance_inquiry&quot;,
+      &quot;analyzed_steps&quot;: 1,
+      &quot;high_risk_steps&quot;: 0
+    }
+  }
+}
+</code></pre>
+<h3>Example: High-Risk Plan</h3>
+<p><strong>What this example shows:</strong> A dangerous execution plan that gets rejected.</p>
+<p><strong>Why it's rejected:</strong> Multiple red flags:</p>
+<ul>
+<li>SIM swap is a high-risk operation (common fraud vector)</li>
+<li>Accessing sensitive data (SSN, payment info)</li>
+<li>Modifying payment methods (another fraud indicator)</li>
+<li>Two high-risk operations in one plan</li>
+</ul>
+<p><strong>What to do:</strong> </p>
+<ol>
+<li>Review the <code>risk_factors</code> to understand what's wrong</li>
+<li>Follow the <code>recommendations</code> (require additional approval, add audit logging)</li>
+<li>Consider breaking the plan into separate operations with approval steps between them</li>
+<li>Add additional identity verification before allowing these operations</li>
+</ol>
+<p><strong>Security principle:</strong> When multiple high-risk operations are combined, the risk multiplies. This plan should require human approval.</p>
+<pre><code>
+# Request using AWS CLI
+aws bedrock-agent-runtime invoke-agent \
+  --agent-id &lt;agent-id&gt; \
+  --agent-alias-id &lt;alias-id&gt; \
+  --session-id PLAN-002 \
+  --input-text &#39;{
+    &quot;mode&quot;: &quot;execution_plan_verification&quot;,
+    &quot;plan_id&quot;: &quot;PLAN-002&quot;,
+    &quot;orchestrator_id&quot;: &quot;ORCH-001&quot;,
+    &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+    &quot;intent&quot;: &quot;sim_swap&quot;,
+    &quot;steps&quot;: [
+      {
+        &quot;step_id&quot;: &quot;1&quot;,
+        &quot;agent_name&quot;: &quot;identity-agent&quot;,
+        &quot;action&quot;: &quot;sim_swap&quot;,
+        &quot;target_system&quot;: &quot;provisioning&quot;,
+        &quot;data_accessed&quot;: [&quot;payment_info&quot;, &quot;ssn&quot;],
+        &quot;data_modified&quot;: [&quot;sim_number&quot;]
+      },
+      {
+        &quot;step_id&quot;: &quot;2&quot;,
+        &quot;agent_name&quot;: &quot;billing-agent&quot;,
+        &quot;action&quot;: &quot;payment_method_update&quot;,
+        &quot;target_system&quot;: &quot;billing&quot;,
+        &quot;data_modified&quot;: [&quot;credit_card&quot;]
+      }
+    ]
+  }&#39; \
+  --output-file response.json
+
+# Response
+{
+  &quot;status&quot;: &quot;rejected&quot;,
+  &quot;message&quot;: &quot;Plan rejected due to critical risks: High-risk action in step 1: sim_swap, Sensitive data access in step 1: {&#39;payment_info&#39;, &#39;ssn&#39;}&quot;,
+  &quot;session_id&quot;: &quot;PLAN-002&quot;,
+  &quot;risk_assessment&quot;: {
+    &quot;risk_level&quot;: &quot;critical&quot;,
+    &quot;risk_score&quot;: 0.85,
+    &quot;risk_factors&quot;: [
+      &quot;High-risk action in step 1: sim_swap&quot;,
+      &quot;Sensitive data access in step 1: {&#39;payment_info&#39;, &#39;ssn&#39;}&quot;,
+      &quot;High-risk action in step 2: payment_method_update&quot;,
+      &quot;Sensitive data modification in step 2&quot;
+    ],
+    &quot;recommendations&quot;: [
+      &quot;Require additional approval for sim_swap&quot;,
+      &quot;Audit logging required for {&#39;payment_info&#39;, &#39;ssn&#39;}&quot;,
+      &quot;Require dual approval for sensitive data changes&quot;
+    ],
+    &quot;details&quot;: {
+      &quot;plan_id&quot;: &quot;PLAN-002&quot;,
+      &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+      &quot;intent&quot;: &quot;sim_swap&quot;,
+      &quot;analyzed_steps&quot;: 2,
+      &quot;high_risk_steps&quot;: 2
+    }
+  }
+}
+</code></pre>
+<hr>
+<h2>Error Responses</h2>
+<p><strong>What this section covers:</strong> Error messages you might receive and what they mean.</p>
+<p><strong>When you'll see these:</strong> When something goes wrong with your request (bad data, network issues, or internal errors).</p>
+<p><strong>How to handle errors:</strong> Check the error message, fix the problem, and retry. Most errors are due to incorrect request format or missing data.</p>
+<p><strong>Error codes:</strong></p>
+<ul>
+<li>400: Your request is malformed (check JSON syntax and required fields)</li>
+<li>500: Internal error (check CloudWatch logs or contact support)</li>
+</ul>
+<h3>Invalid Mode</h3>
+<p><strong>What this means:</strong> You specified a <code>mode</code> that doesn't exist.</p>
+<p><strong>Valid modes:</strong> Only <code>intent<em>verification</code> and <code>execution</em>plan_verification</code> are supported.</p>
+<p><strong>How to fix:</strong> Check your request payload and use one of the valid modes.</p>
+<pre><code>
+{
+  &quot;status&quot;: &quot;error&quot;,
+  &quot;message&quot;: &quot;Processing error: Unknown mode: invalid_mode&quot;,
+  &quot;error&quot;: &quot;Unknown mode: invalid_mode&quot;
+}
+</code></pre>
+<h3>Invalid JSON</h3>
+<p><strong>What this means:</strong> Your request body isn't valid JSON.</p>
+<p><strong>Common causes:</strong> Missing quotes, trailing commas, unescaped characters.</p>
+<p><strong>How to fix:</strong> Validate your JSON using a JSON validator before sending. Most programming languages have JSON libraries that handle this automatically.</p>
+<pre><code>
+{
+  &quot;statusCode&quot;: 400,
+  &quot;body&quot;: &quot;{\&quot;error\&quot;: \&quot;Invalid JSON payload\&quot;}&quot;
+}
+</code></pre>
+<h3>Internal Error</h3>
+<p><strong>What this means:</strong> Something went wrong inside the agent (not your fault).</p>
+<p><strong>What to do:</strong> </p>
+<ol>
+<li>Check CloudWatch logs for details</li>
+<li>Retry the request (might be a temporary issue)</li>
+<li>If it persists, contact your DevOps team</li>
+</ol>
+<p><strong>Common causes:</strong> Bedrock service issues, DynamoDB throttling, network problems with external systems.</p>
+<pre><code>
+{
+  &quot;statusCode&quot;: 500,
+  &quot;body&quot;: &quot;{\&quot;error\&quot;: \&quot;Internal processing error\&quot;}&quot;
+}
+</code></pre>
+<hr>
+<h2>SDK Examples</h2>
+<p><strong>What this section is:</strong> Ready-to-use code snippets in different programming languages. Copy these into your application and customize with your actual values.</p>
+<p><strong>How to choose:</strong> Pick the language your application uses. Python examples work for Lambda functions and backend services. Node.js examples work for serverless applications. Java examples work for enterprise applications.</p>
+<p><strong>Before you start:</strong> Make sure you have AWS credentials configured (AWS CLI, environment variables, or IAM role). The SDKs handle authentication automatically if credentials are available.</p>
+<p><strong>Common mistake to avoid:</strong> Don't hardcode AWS credentials in your code. Use IAM roles, environment variables, or AWS credential files instead.</p>
+<h3>Python (boto3)</h3>
+<p><strong>What this is:</strong> The simplest way to call the Security Agent from Python.</p>
+<p><strong>When to use:</strong> Python Lambda functions, backend services, or scripts.</p>
+<p><strong>Prerequisites:</strong> Install boto3 (<code>pip install boto3</code>) and configure AWS credentials.</p>
+<p><strong>How it works:</strong> boto3 handles all the authentication and signing automatically. Just create a client and call <code>invoke_service</code>.</p>
+<pre><code>
+import boto3
+import json
+
+# Create AgentCore client
+client = boto3.client(&#39;agentcore&#39;, region_name=&#39;us-east-1&#39;)
+
+payload = {
+    &quot;mode&quot;: &quot;intent_verification&quot;,
+    &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+    &quot;sms_otp_verified&quot;: True,
+    &quot;customer_intent&quot;: &quot;balance_inquiry&quot;
+}
+
+response = client.invoke_service(
+    ServiceName=&#39;security-agent-dev&#39;,
+    Payload=json.dumps(payload)
+)
+
+# Read response
+result = json.loads(response[&#39;Payload&#39;].read())
+print(json.dumps(result, indent=2))
+</code></pre>
+<h3>Python (requests with AWS4Auth)</h3>
+<p><strong>What this is:</strong> Alternative Python approach using the popular <code>requests</code> library.</p>
+<p><strong>When to use:</strong> If you prefer requests over boto3, or need more control over HTTP requests.</p>
+<p><strong>Prerequisites:</strong> Install packages (<code>pip install requests requests-aws4auth boto3</code>).</p>
+<p><strong>Why AWS4Auth:</strong> AWS requires special signing for API requests. AWS4Auth handles this automatically.</p>
+<pre><code>
+import requests
+import json
+from requests_aws4auth import AWS4Auth
+import boto3
+
+# Setup AWS SigV4 authentication
+session = boto3.Session()
+credentials = session.get_credentials()
+auth = AWS4Auth(
+    credentials.access_key,
+    credentials.secret_key,
+    &#39;us-east-1&#39;,
+    &#39;agentcore&#39;,
+    session_token=credentials.token
+)
+
+# AgentCore service endpoint
+endpoint = &quot;https://security-agent-dev.agentcore.us-east-1.amazonaws.com&quot;
+
+payload = {
+    &quot;mode&quot;: &quot;intent_verification&quot;,
+    &quot;customer_id&quot;: &quot;CUST-12345&quot;,
+    &quot;sms_otp_verified&quot;: True,
+    &quot;customer_intent&quot;: &quot;balance_inquiry&quot;
+}
+
+response = requests.post(
+    endpoint,
+    auth=auth,
+    headers={&quot;Content-Type&quot;: &quot;application/json&quot;},
+    json=payload,
+    timeout=30
+)
+
+result = response.json()
+print(json.dumps(result, indent=2))
+</code></pre>
+<h3>Node.js (AWS SDK v3)</h3>
+<p><strong>What this is:</strong> JavaScript/TypeScript code for calling the agent from Node.js applications.</p>
+<p><strong>When to use:</strong> Node.js Lambda functions, Express servers, or any JavaScript backend.</p>
+<p><strong>Prerequisites:</strong> Install the SDK (<code>npm install @aws-sdk/client-agentcore</code>).</p>
+<p><strong>Note:</strong> This uses AWS SDK v3 (the latest). If you're using v2, the syntax is different.</p>
+<pre><code>
+const { AgentCoreClient, InvokeServiceCommand } = require(&quot;@aws-sdk/client-agentcore&quot;);
+
+const client = new AgentCoreClient({ region: &quot;us-east-1&quot; });
+
+const payload = {
+  mode: &quot;intent_verification&quot;,
+  customer_id: &quot;CUST-12345&quot;,
+  sms_otp_verified: true,
+  customer_intent: &quot;balance_inquiry&quot;
+};
+
+const command = new InvokeServiceCommand({
+  ServiceName: &quot;security-agent-dev&quot;,
+  Payload: JSON.stringify(payload)
+});
+
+const response = await client.send(command);
+const result = JSON.parse(new TextDecoder().decode(response.Payload));
+console.log(JSON.stringify(result, null, 2));
+</code></pre>
+<h3>Lambda Integration</h3>
+<p><strong>What this is:</strong> A complete Lambda function that forwards Amazon Connect requests to the Security Agent.</p>
+<p><strong>When to use:</strong> As the integration layer between Amazon Connect and the Security Agent.</p>
+<p><strong>How it works:</strong> </p>
+<ol>
+<li>Lambda receives event from Connect</li>
+<li>Adds <code>mode: intent_verification</code> to the payload</li>
+<li>Forwards to Security Agent</li>
+<li>Returns result to Connect</li>
+</ol>
+<p><strong>Deployment:</strong> Create a Lambda function with this code and configure Connect to call it via contact flow.</p>
+<pre><code>
+import json
+import boto3
+
+def lambda_handler(event, context):
+    # Create AgentCore client
+    client = boto3.client(&#39;agentcore&#39;)
+    
+    # Forward Connect payload to Security Agent
+    payload = {
+        &quot;mode&quot;: &quot;intent_verification&quot;,
+        **event
+    }
+    
+    response = client.invoke_service(
+        ServiceName=&#39;security-agent-prod&#39;,
+        Payload=json.dumps(payload)
+    )
+    
+    # Parse response
+    result = json.loads(response[&#39;Payload&#39;].read())
+    return result
+</code></pre>
+<h3>Java (AWS SDK v2)</h3>
+<p><strong>What this is:</strong> Java code for enterprise applications that need to call the Security Agent.</p>
+<p><strong>When to use:</strong> Spring Boot applications, Java microservices, or enterprise backends.</p>
+<p><strong>Prerequisites:</strong> Add AWS SDK dependency to your <code>pom.xml</code> or <code>build.gradle</code>.</p>
+<p><strong>Why this approach:</strong> Encapsulates the agent invocation logic in a reusable class with proper error handling.</p>
+<pre><code>
+import software.amazon.awssdk.services.agentcore.AgentCoreClient;
+import software.amazon.awssdk.services.agentcore.model.InvokeServiceRequest;
+import software.amazon.awssdk.services.agentcore.model.InvokeServiceResponse;
+import software.amazon.awssdk.core.SdkBytes;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.HashMap;
+import java.util.Map;
+
+public class AgentCoreInvoker {
+    private final AgentCoreClient client;
+    private final ObjectMapper mapper;
+    
+    public AgentCoreInvoker() {
+        this.client = AgentCoreClient.builder()
+            .region(Region.US_EAST_1)
+            .build();
+        this.mapper = new ObjectMapper();
+    }
+    
+    public Map&lt;String, Object&gt; verifyIntent(String customerId, boolean otpVerified, String intent) {
+        Map&lt;String, Object&gt; payload = new HashMap&lt;&gt;();
+        payload.put(&quot;mode&quot;, &quot;intent_verification&quot;);
+        payload.put(&quot;customer_id&quot;, customerId);
+        payload.put(&quot;sms_otp_verified&quot;, otpVerified);
+        payload.put(&quot;customer_intent&quot;, intent);
+        
+        try {
+            String payloadJson = mapper.writeValueAsString(payload);
+            
+            InvokeServiceRequest request = InvokeServiceRequest.builder()
+                .serviceName(&quot;security-agent-prod&quot;)
+                .payload(SdkBytes.fromUtf8String(payloadJson))
+                .build();
+            
+            InvokeServiceResponse response = client.invokeService(request);
+            
+            return mapper.readValue(
+                response.payload().asUtf8String(),
+                Map.class
+            );
+        } catch (Exception e) {
+            throw new RuntimeException(&quot;Failed to invoke AgentCore service&quot;, e);
+        }
+    }
+}
+</code></pre>
+<h3>Required IAM Policy for Invocation</h3>
+<p><strong>What this is:</strong> The permission policy that allows your application to call the Security Agent.</p>
+<p><strong>How to use it:</strong></p>
+<ol>
+<li>Create an IAM role for your application (Lambda, EC2, etc.)</li>
+<li>Attach this policy to that role</li>
+<li>Your application will automatically have permission to invoke the agent</li>
+</ol>
+<p><strong>Security note:</strong> The wildcard <code>security-agent-*</code> allows calling any environment (dev, staging, prod). For production, restrict to specific service names.</p>
+<pre><code>
+{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;agentcore:InvokeService&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:agentcore:us-east-1:ACCOUNT_ID:service/security-agent-*&quot;
+      ]
+    }
+  ]
+}
+</code></pre>
+<h3>Network Access Requirements</h3>
+<p><strong>What this section covers:</strong> How to connect to the Security Agent from different network environments.</p>
+<p><strong>Choose your option:</strong></p>
+<ul>
+<li><strong>VPC Endpoint</strong> (recommended): Private connection from your VPC, no internet traffic</li>
+<li><strong>Public Internet</strong>: Works from anywhere with AWS credentials</li>
+<li><strong>VPN/Direct Connect</strong>: For on-premises systems that need to call the agent</li>
+</ul>
+<p><strong>No firewall rules needed:</strong> AgentCore endpoints are managed by AWS. Just ensure your IAM permissions are correct.</p>
+<p>AgentCore service endpoints are accessible via:</p>
+<ol>
+<li><strong>VPC Endpoint</strong>: Use VPC endpoint for private connectivity (recommended)</li>
+<li><strong>Public Internet</strong>: Service endpoints are publicly accessible with IAM authentication</li>
+<li><strong>VPN/Direct Connect</strong>: For on-premises systems</li>
+</ol>
+<p>No additional network configuration required beyond IAM permissions.</p>
+</tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Highlight current page in navigation
+        const currentPage = window.location.pathname.split('/').pop().replace('.html', '');
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            if (link.getAttribute('data-page') === currentPage) {
+                link.classList.add('active');
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1024 && 
+                !sidebar.contains(event.target) && 
+                !toggle.contains(event.target) &&
+                sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentCore Gateway Tools Guide - Security Agent Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-code: #f5f5f5;
+            --text-primary: #2c3e50;
+            --text-secondary: #546e7a;
+            --border-color: #e0e0e0;
+            --accent-color: #5c6bc0;
+            --accent-hover: #3f51b5;
+            --code-text: #c7254e;
+            --nav-width: 280px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--nav-width);
+            background-color: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 200;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .sidebar-header a:hover {
+            color: var(--accent-hover);
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.6rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-left-color: var(--accent-color);
+        }
+
+        .nav-link.active {
+            background-color: var(--bg-secondary);
+            color: var(--accent-color);
+            font-weight: 600;
+            border-left-color: var(--accent-color);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 300;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--nav-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .content {
+            background-color: var(--bg-primary);
+            padding: 3rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        code {
+            background-color: var(--bg-code);
+            color: var(--code-text);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background-color: var(--bg-code);
+            padding: 1.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        pre code {
+            background-color: transparent;
+            color: var(--text-primary);
+            padding: 0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: var(--bg-primary);
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1rem;
+            margin: 1.5rem 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 2rem 0;
+        }
+
+        .note {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --nav-width: 0;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .header {
+                padding-left: 4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem 1rem 1rem 4rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+            }
+
+            pre {
+                padding: 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Documentation</h2>
+            <a href="index.html">← Home</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Getting Started</div>
+            <a href="installation-guide.html" class="nav-link" data-page="installation-guide">Installation Guide</a>
+            <a href="architecture-design.html" class="nav-link" data-page="architecture-design">Architecture Design</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Developer Resources</div>
+            <a href="api-reference.html" class="nav-link" data-page="api-reference">API Reference</a>
+            <a href="developer-guide.html" class="nav-link" data-page="developer-guide">Developer Guide</a>
+            <a href="code-walkthrough.html" class="nav-link" data-page="code-walkthrough">Code Walkthrough</a>
+            <a href="file-guide.html" class="nav-link" data-page="file-guide">File Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Integration</div>
+            <a href="gateway-tools-guide.html" class="nav-link" data-page="gateway-tools-guide">Gateway Tools Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Operations</div>
+            <a href="operational-guide.html" class="nav-link" data-page="operational-guide">Operational Guide</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-content">
+                <h1>AgentCore Gateway Tools Guide</h1>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="content">
+<h1>AgentCore Gateway Tools Guide</h1>
+<h2>Overview</h2>
+<p><strong>What this document is:</strong> A complete guide to setting up and configuring the connections between the Security Agent and your external systems (Salesforce, Confluence, billing system, ServiceNow).</p>
+<p><strong>Why you need this:</strong> The Security Agent doesn't directly connect to your systems - it goes through AgentCore Gateway, which acts as a secure middleman. This guide shows you how to set up that middleman.</p>
+<p><strong>What you'll learn:</strong></p>
+<ul>
+<li>How to configure each system connection</li>
+<li>What IAM permissions are needed</li>
+<li>How to store credentials securely</li>
+<li>How to deploy everything to AWS</li>
+</ul>
+<p><strong>Before you start:</strong> You'll need admin access to AWS, credentials for each external system, and basic knowledge of AWS services (Secrets Manager, IAM, CloudWatch).</p>
+<h2>Architecture</h2>
+<p><strong>What this diagram shows:</strong> The flow of data when the Security Agent needs information from external systems.</p>
+<p><strong>How to read it:</strong></p>
+<ol>
+<li>Security Agent needs customer data</li>
+<li>Request goes through AgentCore Gateway</li>
+<li>Gateway uses the appropriate connector (Salesforce, Confluence, etc.)</li>
+<li>Connector authenticates and fetches data</li>
+<li>Data returns through the same path</li>
+</ol>
+<p><strong>Why this architecture:</strong> Separating the agent from external systems makes it easier to change systems, add security controls, and monitor all external calls in one place.</p>
+<pre><code>
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Security Agent                                   │
+│                              │                                           │
+│                    Tool Invocation Request                               │
+│                              ▼                                           │
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │                    AgentCore Gateway                               │  │
+│  │  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐  │  │
+│  │  │ Salesforce  │ │ Confluence  │ │   Billing   │ │ ServiceNow  │  │  │
+│  │  │  Connector  │ │  Connector  │ │  Connector  │ │  Connector  │  │  │
+│  │  └──────┬──────┘ └──────┬──────┘ └──────┬──────┘ └──────┬──────┘  │  │
+│  └─────────┼───────────────┼───────────────┼───────────────┼─────────┘  │
+└────────────┼───────────────┼───────────────┼───────────────┼────────────┘
+             │               │               │               │
+             ▼               ▼               ▼               ▼
+      ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐
+      │Salesforce│    │Confluence│    │ Billing  │    │ServiceNow│
+      │   API    │    │   API    │    │  System  │    │   API    │
+      └──────────┘    └──────────┘    └──────────┘    └──────────┘
+</code></pre>
+<h2>Tool Categories</h2>
+<table>
+<thead><tr>
+<th>Category</th>
+<th>Tools</th>
+<th>Target System</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Customer Data</td>
+<td><code>get<em>customer</em>profile</code>, <code>verify<em>customer</em>identity</code>, <code>get<em>customer</em>interactions</code></td>
+<td>Salesforce</td>
+<td>Customer verification</td>
+</tr>
+<tr>
+<td>Knowledge</td>
+<td><code>get<em>security</em>policies</code>, <code>get<em>compliance</em>requirements</code>, <code>get<em>customer</em>care_guidelines</code></td>
+<td>Confluence</td>
+<td>Policy retrieval</td>
+</tr>
+<tr>
+<td>Billing</td>
+<td><code>get<em>billing</em>status</code>, <code>verify<em>account</em>standing</code>, <code>get<em>billing</em>history</code></td>
+<td>Billing System</td>
+<td>Account verification</td>
+</tr>
+<tr>
+<td>Service</td>
+<td><code>get<em>open</em>incidents</code>, <code>check<em>change</em>requests</code>, <code>get<em>service</em>history</code></td>
+<td>ServiceNow</td>
+<td>Service status</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td><code>validate<em>customer</em>data</code>, <code>assess<em>data</em>exposure<em>risk</code>, <code>check</em>data_consistency</code></td>
+<td>Internal</td>
+<td>Risk assessment</td>
+</tr>
+<hr>
+<h2>Salesforce Tools</h2>
+<p><strong>What these tools do:</strong> Connect to your Salesforce CRM to get customer information, verify identities, and check interaction history.</p>
+<p><strong>When they're used:</strong> Every time the agent needs to verify a customer's identity or check their account details.</p>
+<p><strong>What you need:</strong> Salesforce API credentials (client ID, client secret, username, password, security token). Your Salesforce admin can provide these.</p>
+<h3>Tools</h3>
+<p><strong>How to read this table:</strong> Each tool is a specific action the agent can perform in Salesforce. The endpoint is where the request goes, and the description explains what data you get back.</p>
+<tr>
+<td>Tool</td>
+<td>Endpoint</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>------</td>
+<td>----------</td>
+<td>-------------</td>
+</tr>
+<tr>
+<td><code>get<em>customer</em>profile</code></td>
+<td><code>/salesforce/customer/profile</code></td>
+<td>Retrieve customer profile data</td>
+</tr>
+<tr>
+<td><code>verify<em>customer</em>identity</code></td>
+<td><code>/salesforce/customer/verify</code></td>
+<td>Verify customer identity against records</td>
+</tr>
+<tr>
+<td><code>get<em>customer</em>interactions</code></td>
+<td><code>/salesforce/customer/interactions</code></td>
+<td>Get recent customer interactions</td>
+</tr>
+<h3>Gateway Configuration</h3>
+<p><strong>What this is:</strong> A JSON configuration file that tells AgentCore Gateway how to connect to Salesforce.</p>
+<p><strong>How to use it:</strong> </p>
+<ol>
+<li>Replace <code>your-instance.salesforce.com</code> with your actual Salesforce URL</li>
+<li>Update the <code>credentials_secret</code> ARN with your Secrets Manager secret (created in next step)</li>
+<li>Deploy this configuration to AgentCore Gateway</li>
+</ol>
+<p><strong>Important fields explained:</strong></p>
+<ul>
+<li><code>instance_url</code>: Your Salesforce domain</li>
+<li><code>api_version</code>: Salesforce API version (v59.0 is current, but check your Salesforce instance)</li>
+<li><code>auth_type</code>: OAuth2 is the secure authentication method</li>
+<li><code>credentials_secret</code>: Points to where credentials are stored (never hardcode credentials!)</li>
+</ul>
+<pre><code>
+{
+  &quot;connector&quot;: &quot;salesforce&quot;,
+  &quot;config&quot;: {
+    &quot;instance_url&quot;: &quot;https://your-instance.salesforce.com&quot;,
+    &quot;api_version&quot;: &quot;v59.0&quot;,
+    &quot;auth_type&quot;: &quot;oauth2&quot;,
+    &quot;credentials_secret&quot;: &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT:secret:salesforce-credentials&quot;
+  },
+  &quot;endpoints&quot;: [
+    {
+      &quot;path&quot;: &quot;/salesforce/customer/profile&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;salesforce_object&quot;: &quot;Contact&quot;,
+      &quot;fields&quot;: [&quot;Id&quot;, &quot;Name&quot;, &quot;Email&quot;, &quot;Phone&quot;, &quot;MailingAddress&quot;, &quot;AccountId&quot;]
+    },
+    {
+      &quot;path&quot;: &quot;/salesforce/customer/verify&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;salesforce_object&quot;: &quot;Contact&quot;,
+      &quot;operation&quot;: &quot;query_verify&quot;
+    },
+    {
+      &quot;path&quot;: &quot;/salesforce/customer/interactions&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;salesforce_object&quot;: &quot;Case&quot;,
+      &quot;fields&quot;: [&quot;Id&quot;, &quot;Subject&quot;, &quot;Status&quot;, &quot;CreatedDate&quot;, &quot;Description&quot;]
+    }
+  ]
+}
+</code></pre>
+<h3>IAM Policy for Salesforce Connector</h3>
+<p><strong>What this is:</strong> Permission rules that allow the Gateway to access AWS services it needs (Secrets Manager for credentials, CloudWatch for logs, VPC for networking).</p>
+<p><strong>How to use it:</strong></p>
+<ol>
+<li>Create an IAM role for the Salesforce connector</li>
+<li>Attach this policy to that role</li>
+<li>Reference the role in your Gateway configuration</li>
+</ol>
+<p><strong>Security note:</strong> This policy follows the principle of least privilege - it only grants the minimum permissions needed. Don't add extra permissions "just in case."</p>
+<p><strong>Key permissions explained:</strong></p>
+<ul>
+<li><code>secretsmanager:GetSecretValue</code>: Read Salesforce credentials from Secrets Manager</li>
+<li><code>logs:PutLogEvents</code>: Write logs to CloudWatch for debugging</li>
+<li><code>ec2:CreateNetworkInterface</code>: Connect to VPC for private networking</li>
+</ul>
+<pre><code>
+{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;SecretsManagerAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;secretsmanager:GetSecretValue&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:salesforce-credentials*&quot;
+      ]
+    },
+    {
+      &quot;Sid&quot;: &quot;CloudWatchLogs&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;logs:CreateLogGroup&quot;,
+        &quot;logs:CreateLogStream&quot;,
+        &quot;logs:PutLogEvents&quot;
+      ],
+      &quot;Resource&quot;: &quot;arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/agentcore/gateway/salesforce-*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;VPCNetworkAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;ec2:CreateNetworkInterface&quot;,
+        &quot;ec2:DescribeNetworkInterfaces&quot;,
+        &quot;ec2:DeleteNetworkInterface&quot;
+      ],
+      &quot;Resource&quot;: &quot;*&quot;
+    }
+  ]
+}
+</code></pre>
+<h3>Secrets Manager Secret Structure</h3>
+<p><strong>What this is:</strong> The actual Salesforce credentials stored securely in AWS Secrets Manager.</p>
+<p><strong>How to create it:</strong></p>
+<ol>
+<li>Go to AWS Secrets Manager console</li>
+<li>Click "Store a new secret"</li>
+<li>Choose "Other type of secret"</li>
+<li>Paste this JSON with your actual Salesforce credentials</li>
+<li>Name it "salesforce-credentials"</li>
+</ol>
+<p><strong>Where to get these values:</strong></p>
+<ul>
+<li><code>client<em>id</code> and <code>client</em>secret</code>: From Salesforce Connected App settings</li>
+<li><code>username</code> and <code>password</code>: Salesforce integration user account</li>
+<li><code>security_token</code>: Emailed to you when you reset the integration user's password</li>
+</ul>
+<p><strong>Security best practice:</strong> Use a dedicated Salesforce user for API access, not a personal account. This makes it easier to audit and revoke access if needed.</p>
+<pre><code>
+{
+  &quot;client_id&quot;: &quot;your-salesforce-client-id&quot;,
+  &quot;client_secret&quot;: &quot;your-salesforce-client-secret&quot;,
+  &quot;username&quot;: &quot;integration-user@company.com&quot;,
+  &quot;password&quot;: &quot;password&quot;,
+  &quot;security_token&quot;: &quot;security-token&quot;
+}
+</code></pre>
+<hr>
+<h2>Confluence Tools</h2>
+<p><strong>What these tools do:</strong> Connect to your Confluence wiki to retrieve security policies, compliance requirements, and customer care guidelines.</p>
+<p><strong>When they're used:</strong> When the agent needs to check if an operation complies with your company policies or industry regulations.</p>
+<p><strong>What you need:</strong> Confluence Cloud account with API access. You'll need an API token (generated from your Atlassian account settings).</p>
+<p><strong>Important:</strong> The agent reads documentation from Confluence to make informed decisions. Keep your policies up-to-date in Confluence for accurate assessments.</p>
+<h3>Tools</h3>
+<p><strong>How to read this table:</strong> Each tool retrieves specific types of documents from Confluence based on space and labels.</p>
+<p><strong>Space keys:</strong> These are the Confluence space identifiers (e.g., "SECURITY" for your security space). Find these in your Confluence space settings.</p>
+<p><strong>Label filters:</strong> Confluence labels that categorize documents. Tag your policy documents with these labels so the agent can find them.</p>
+<tr>
+<td>Tool</td>
+<td>Endpoint</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>------</td>
+<td>----------</td>
+<td>-------------</td>
+</tr>
+<tr>
+<td><code>get<em>security</em>policies</code></td>
+<td><code>/confluence/policies/security</code></td>
+<td>Retrieve security policy documents</td>
+</tr>
+<tr>
+<td><code>get<em>compliance</em>requirements</code></td>
+<td><code>/confluence/compliance/requirements</code></td>
+<td>Get compliance requirements</td>
+</tr>
+<tr>
+<td><code>get<em>customer</em>care_guidelines</code></td>
+<td><code>/confluence/guidelines/customer-care</code></td>
+<td>Retrieve customer care guidelines</td>
+</tr>
+<h3>Gateway Configuration</h3>
+<pre><code>
+{
+  &quot;connector&quot;: &quot;confluence&quot;,
+  &quot;config&quot;: {
+    &quot;base_url&quot;: &quot;https://your-company.atlassian.net/wiki&quot;,
+    &quot;api_version&quot;: &quot;v2&quot;,
+    &quot;auth_type&quot;: &quot;api_token&quot;,
+    &quot;credentials_secret&quot;: &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT:secret:confluence-credentials&quot;
+  },
+  &quot;endpoints&quot;: [
+    {
+      &quot;path&quot;: &quot;/confluence/policies/security&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;space_key&quot;: &quot;SECURITY&quot;,
+      &quot;label_filter&quot;: &quot;security-policy&quot;
+    },
+    {
+      &quot;path&quot;: &quot;/confluence/compliance/requirements&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;space_key&quot;: &quot;COMPLIANCE&quot;,
+      &quot;label_filter&quot;: &quot;compliance-requirement&quot;
+    },
+    {
+      &quot;path&quot;: &quot;/confluence/guidelines/customer-care&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;space_key&quot;: &quot;CUSTCARE&quot;,
+      &quot;label_filter&quot;: &quot;guideline&quot;
+    }
+  ]
+}
+</code></pre>
+<h3>IAM Policy for Confluence Connector</h3>
+<p><strong>What this is:</strong> AWS permissions for the Confluence connector.</p>
+<p><strong>Same pattern as Salesforce:</strong> Allows reading credentials, writing logs, and VPC networking.</p>
+<p><strong>Security note:</strong> Only grants access to the Confluence credentials secret, not other secrets.</p>
+<pre><code>
+{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;SecretsManagerAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;secretsmanager:GetSecretValue&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:confluence-credentials*&quot;
+      ]
+    },
+    {
+      &quot;Sid&quot;: &quot;CloudWatchLogs&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;logs:CreateLogGroup&quot;,
+        &quot;logs:CreateLogStream&quot;,
+        &quot;logs:PutLogEvents&quot;
+      ],
+      &quot;Resource&quot;: &quot;arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/agentcore/gateway/confluence-*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;VPCNetworkAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;ec2:CreateNetworkInterface&quot;,
+        &quot;ec2:DescribeNetworkInterfaces&quot;,
+        &quot;ec2:DeleteNetworkInterface&quot;
+      ],
+      &quot;Resource&quot;: &quot;*&quot;
+    }
+  ]
+}
+</code></pre>
+<h3>Secrets Manager Secret Structure</h3>
+<p><strong>What this is:</strong> Your Confluence API credentials stored securely.</p>
+<p><strong>How to get an API token:</strong></p>
+<ol>
+<li>Log into Atlassian account (id.atlassian.com)</li>
+<li>Go to Security → API tokens</li>
+<li>Click "Create API token"</li>
+<li>Copy the token (you can't see it again!)</li>
+</ol>
+<p><strong>Email:</strong> Use the email address of the Confluence user account (should be a service account, not a personal account).</p>
+<pre><code>
+{
+  &quot;email&quot;: &quot;integration-user@company.com&quot;,
+  &quot;api_token&quot;: &quot;your-confluence-api-token&quot;
+}
+</code></pre>
+<hr>
+<h2>Billing System Tools</h2>
+<p><strong>What these tools do:</strong> Connect to your billing system to check account status, payment history, and account standing.</p>
+<p><strong>When they're used:</strong> When the agent needs to verify a customer is in good standing before approving high-value operations.</p>
+<p><strong>What you need:</strong> API credentials for your billing system. This example assumes mTLS (mutual TLS) authentication, which is common for internal financial systems.</p>
+<p><strong>Security note:</strong> Billing systems contain sensitive financial data. Use mTLS and private networking (VPC endpoints) for maximum security.</p>
+<h3>Tools</h3>
+<p><strong>How to read this table:</strong> Each tool queries different aspects of the customer's billing account.</p>
+<p><strong>Backend paths:</strong> These are the actual API endpoints in your billing system. The <code>{customer_id}</code> placeholder gets replaced with the actual customer ID.</p>
+<p><strong>Response fields:</strong> What data the tool returns. Customize based on what your billing system provides.</p>
+<tr>
+<td>Tool</td>
+<td>Endpoint</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>------</td>
+<td>----------</td>
+<td>-------------</td>
+</tr>
+<tr>
+<td><code>get<em>billing</em>status</code></td>
+<td><code>/billing/customer/status</code></td>
+<td>Get customer billing status</td>
+</tr>
+<tr>
+<td><code>verify<em>account</em>standing</code></td>
+<td><code>/billing/customer/verify-standing</code></td>
+<td>Verify account standing</td>
+</tr>
+<tr>
+<td><code>get<em>billing</em>history</code></td>
+<td><code>/billing/customer/history</code></td>
+<td>Get billing history</td>
+</tr>
+<h3>Gateway Configuration</h3>
+<p><strong>What this is:</strong> Configuration for connecting to your internal billing system.</p>
+<p><strong>Key differences from other connectors:</strong></p>
+<ul>
+<li>Uses mTLS (certificate-based authentication) instead of API keys</li>
+<li><code>base_url</code> points to internal system (not public internet)</li>
+<li><code>backend_path</code> maps gateway endpoints to actual billing API paths</li>
+</ul>
+<p><strong>How to customize:</strong></p>
+<ol>
+<li>Replace <code>billing-api.internal.company.com</code> with your billing system URL</li>
+<li>Update <code>backend_path</code> values to match your billing API</li>
+<li>Update <code>response_fields</code> to match what your API returns</li>
+<li>Create mTLS certificates and store in Secrets Manager</li>
+</ol>
+<pre><code>
+{
+  &quot;connector&quot;: &quot;billing&quot;,
+  &quot;config&quot;: {
+    &quot;base_url&quot;: &quot;https://billing-api.internal.company.com&quot;,
+    &quot;api_version&quot;: &quot;v1&quot;,
+    &quot;auth_type&quot;: &quot;mtls&quot;,
+    &quot;certificate_secret&quot;: &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT:secret:billing-mtls-cert&quot;
+  },
+  &quot;endpoints&quot;: [
+    {
+      &quot;path&quot;: &quot;/billing/customer/status&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;backend_path&quot;: &quot;/api/v1/customers/{customer_id}/status&quot;,
+      &quot;response_fields&quot;: [&quot;balance&quot;, &quot;due_date&quot;, &quot;payment_status&quot;, &quot;alerts&quot;]
+    },
+    {
+      &quot;path&quot;: &quot;/billing/customer/verify-standing&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;backend_path&quot;: &quot;/api/v1/customers/{customer_id}/standing&quot;,
+      &quot;response_fields&quot;: [&quot;standing&quot;, &quot;credit_limit&quot;, &quot;risk_score&quot;]
+    },
+    {
+      &quot;path&quot;: &quot;/billing/customer/history&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;backend_path&quot;: &quot;/api/v1/customers/{customer_id}/history&quot;,
+      &quot;response_fields&quot;: [&quot;invoices&quot;, &quot;payments&quot;, &quot;adjustments&quot;]
+    }
+  ]
+}
+</code></pre>
+<h3>IAM Policy for Billing Connector</h3>
+<p><strong>What this is:</strong> AWS permissions for the billing connector.</p>
+<p><strong>Additional permissions:</strong> Includes PrivateLink access for connecting to internal systems via VPC endpoints.</p>
+<p><strong>Why PrivateLink:</strong> Keeps billing system traffic on AWS's private network, never touching the public internet.</p>
+<pre><code>
+{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;SecretsManagerAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;secretsmanager:GetSecretValue&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:billing-mtls-cert*&quot;,
+        &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:billing-api-key*&quot;
+      ]
+    },
+    {
+      &quot;Sid&quot;: &quot;CloudWatchLogs&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;logs:CreateLogGroup&quot;,
+        &quot;logs:CreateLogStream&quot;,
+        &quot;logs:PutLogEvents&quot;
+      ],
+      &quot;Resource&quot;: &quot;arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/agentcore/gateway/billing-*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;VPCNetworkAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;ec2:CreateNetworkInterface&quot;,
+        &quot;ec2:DescribeNetworkInterfaces&quot;,
+        &quot;ec2:DeleteNetworkInterface&quot;
+      ],
+      &quot;Resource&quot;: &quot;*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;PrivateLinkAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;ec2:DescribeVpcEndpoints&quot;,
+        &quot;ec2:DescribeVpcEndpointServices&quot;
+      ],
+      &quot;Resource&quot;: &quot;*&quot;
+    }
+  ]
+}
+</code></pre>
+<h3>Secrets Manager Secret Structure</h3>
+<pre><code>
+{
+  &quot;certificate&quot;: &quot;-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----&quot;,
+  &quot;private_key&quot;: &quot;-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----&quot;,
+  &quot;ca_certificate&quot;: &quot;-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----&quot;
+}
+</code></pre>
+<hr>
+<h2>ServiceNow Tools</h2>
+<p><strong>What these tools do:</strong> Connect to ServiceNow to check for open incidents, pending changes, and service history.</p>
+<p><strong>When they're used:</strong> Before approving operations that might conflict with ongoing incidents or scheduled maintenance.</p>
+<p><strong>What you need:</strong> ServiceNow instance with OAuth2 configured. Your ServiceNow admin can set this up.</p>
+<p><strong>Real-world example:</strong> If a customer has an open incident about network issues, the agent might reject a plan to change their service configuration until the incident is resolved.</p>
+<h3>Tools</h3>
+<p><strong>How to read this table:</strong> Each tool queries different ServiceNow tables.</p>
+<p><strong>Query syntax:</strong> ServiceNow uses encoded queries (e.g., <code>active=true^caller<em>id.u</em>customer<em>id={customer</em>id}</code>). The <code>^</code> means AND, <code>=</code> means equals.</p>
+<p><strong>Custom fields:</strong> <code>u<em>customer</em>id</code> is a custom field. Replace with your actual customer ID field name in ServiceNow.</p>
+<tr>
+<td>Tool</td>
+<td>Endpoint</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>------</td>
+<td>----------</td>
+<td>-------------</td>
+</tr>
+<tr>
+<td><code>get<em>open</em>incidents</code></td>
+<td><code>/servicenow/incidents/open</code></td>
+<td>Get open incidents for customer</td>
+</tr>
+<tr>
+<td><code>check<em>change</em>requests</code></td>
+<td><code>/servicenow/changes/pending</code></td>
+<td>Check pending change requests</td>
+</tr>
+<tr>
+<td><code>get<em>service</em>history</code></td>
+<td><code>/servicenow/service/history</code></td>
+<td>Get service history</td>
+</tr>
+<tr>
+<td><code>validate<em>service</em>eligibility</code></td>
+<td><code>/servicenow/service/eligibility</code></td>
+<td>Validate service eligibility</td>
+</tr>
+<h3>Gateway Configuration</h3>
+<p><strong>What this is:</strong> Configuration for connecting to your ServiceNow instance.</p>
+<p><strong>How to customize:</strong></p>
+<ol>
+<li>Replace <code>your-company.service-now.com</code> with your ServiceNow URL</li>
+<li>Update <code>table</code> values if you use different table names</li>
+<li>Update <code>query</code> values to match your ServiceNow schema</li>
+<li>Update <code>fields</code> to match what data you need</li>
+</ol>
+<p><strong>Query placeholders:</strong> <code>{customer_id}</code> gets replaced with the actual customer ID at runtime.</p>
+<pre><code>
+{
+  &quot;connector&quot;: &quot;servicenow&quot;,
+  &quot;config&quot;: {
+    &quot;instance_url&quot;: &quot;https://your-company.service-now.com&quot;,
+    &quot;api_version&quot;: &quot;v2&quot;,
+    &quot;auth_type&quot;: &quot;oauth2&quot;,
+    &quot;credentials_secret&quot;: &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT:secret:servicenow-credentials&quot;
+  },
+  &quot;endpoints&quot;: [
+    {
+      &quot;path&quot;: &quot;/servicenow/incidents/open&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;table&quot;: &quot;incident&quot;,
+      &quot;query&quot;: &quot;active=true^caller_id.u_customer_id={customer_id}&quot;,
+      &quot;fields&quot;: [&quot;number&quot;, &quot;short_description&quot;, &quot;state&quot;, &quot;priority&quot;, &quot;sys_created_on&quot;]
+    },
+    {
+      &quot;path&quot;: &quot;/servicenow/changes/pending&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;table&quot;: &quot;change_request&quot;,
+      &quot;query&quot;: &quot;state!=closed^u_customer_id={customer_id}&quot;,
+      &quot;fields&quot;: [&quot;number&quot;, &quot;short_description&quot;, &quot;state&quot;, &quot;start_date&quot;, &quot;end_date&quot;]
+    },
+    {
+      &quot;path&quot;: &quot;/servicenow/service/history&quot;,
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;table&quot;: &quot;sc_req_item&quot;,
+      &quot;query&quot;: &quot;u_customer_id={customer_id}&quot;,
+      &quot;fields&quot;: [&quot;number&quot;, &quot;short_description&quot;, &quot;state&quot;, &quot;sys_created_on&quot;, &quot;closed_at&quot;]
+    },
+    {
+      &quot;path&quot;: &quot;/servicenow/service/eligibility&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;table&quot;: &quot;u_service_eligibility&quot;,
+      &quot;operation&quot;: &quot;check&quot;
+    }
+  ]
+}
+</code></pre>
+<h3>IAM Policy for ServiceNow Connector</h3>
+<p><strong>What this is:</strong> AWS permissions for the ServiceNow connector.</p>
+<p><strong>Same pattern:</strong> Secrets access, CloudWatch logs, VPC networking.</p>
+<pre><code>
+{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;SecretsManagerAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;secretsmanager:GetSecretValue&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:servicenow-credentials*&quot;
+      ]
+    },
+    {
+      &quot;Sid&quot;: &quot;CloudWatchLogs&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;logs:CreateLogGroup&quot;,
+        &quot;logs:CreateLogStream&quot;,
+        &quot;logs:PutLogEvents&quot;
+      ],
+      &quot;Resource&quot;: &quot;arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/agentcore/gateway/servicenow-*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;VPCNetworkAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;ec2:CreateNetworkInterface&quot;,
+        &quot;ec2:DescribeNetworkInterfaces&quot;,
+        &quot;ec2:DeleteNetworkInterface&quot;
+      ],
+      &quot;Resource&quot;: &quot;*&quot;
+    }
+  ]
+}
+</code></pre>
+<h3>Secrets Manager Secret Structure</h3>
+<p><strong>What this is:</strong> ServiceNow OAuth2 credentials.</p>
+<p><strong>How to get these:</strong></p>
+<ol>
+<li>In ServiceNow, go to System OAuth → Application Registry</li>
+<li>Create a new OAuth API endpoint for external clients</li>
+<li>Copy the client ID and client secret</li>
+<li>Create a service account with appropriate permissions</li>
+</ol>
+<p><strong>Username/password:</strong> Service account credentials for the OAuth2 password grant flow.</p>
+<pre><code>
+{
+  &quot;client_id&quot;: &quot;your-servicenow-client-id&quot;,
+  &quot;client_secret&quot;: &quot;your-servicenow-client-secret&quot;,
+  &quot;username&quot;: &quot;integration-user&quot;,
+  &quot;password&quot;: &quot;password&quot;
+}
+</code></pre>
+<hr>
+<h2>Validation Tools</h2>
+<p><strong>What these tools do:</strong> Internal validation functions that don't call external systems.</p>
+<p><strong>When they're used:</strong> For complex risk assessments that require custom logic beyond simple rule checking.</p>
+<p><strong>How they work:</strong> These are Lambda functions that implement your custom validation logic.</p>
+<p><strong>Why separate tools:</strong> Keeps complex business logic separate from the agent code, making it easier to update validation rules without redeploying the agent.</p>
+<h3>Tools</h3>
+<p><strong>How to read this table:</strong> Each tool performs a specific type of validation.</p>
+<p><strong>Implementation:</strong> These are Lambda functions you write with your custom logic.</p>
+<tr>
+<td>Tool</td>
+<td>Endpoint</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>------</td>
+<td>----------</td>
+<td>-------------</td>
+</tr>
+<tr>
+<td><code>validate<em>customer</em>data</code></td>
+<td><code>/validation/customer/data</code></td>
+<td>Validate customer data across systems</td>
+</tr>
+<tr>
+<td><code>assess<em>data</em>exposure_risk</code></td>
+<td><code>/validation/risk/data-exposure</code></td>
+<td>Assess data exposure risk</td>
+</tr>
+<tr>
+<td><code>check<em>data</em>consistency</code></td>
+<td><code>/validation/data/consistency</code></td>
+<td>Check data consistency</td>
+</tr>
+<tr>
+<td><code>evaluate<em>execution</em>plan_risk</code></td>
+<td><code>/validation/plan/risk</code></td>
+<td>Evaluate execution plan risk</td>
+</tr>
+<h3>Gateway Configuration</h3>
+<p><strong>What this is:</strong> Configuration for internal Lambda-based validation tools.</p>
+<p><strong>Key differences:</strong></p>
+<ul>
+<li><code>type: internal</code>: Not an external system</li>
+<li><code>compute: lambda</code>: Runs as Lambda functions</li>
+<li><code>function_arn</code>: Points to your Lambda function</li>
+</ul>
+<p><strong>How to use:</strong> Create Lambda functions with your validation logic, then reference them here.</p>
+<pre><code>
+{
+  &quot;connector&quot;: &quot;validation&quot;,
+  &quot;config&quot;: {
+    &quot;type&quot;: &quot;internal&quot;,
+    &quot;compute&quot;: &quot;lambda&quot;,
+    &quot;function_arn&quot;: &quot;arn:aws:lambda:us-east-1:ACCOUNT:function:security-validation&quot;
+  },
+  &quot;endpoints&quot;: [
+    {
+      &quot;path&quot;: &quot;/validation/customer/data&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;handler&quot;: &quot;validate_customer&quot;
+    },
+    {
+      &quot;path&quot;: &quot;/validation/risk/data-exposure&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;handler&quot;: &quot;assess_exposure&quot;
+    },
+    {
+      &quot;path&quot;: &quot;/validation/data/consistency&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;handler&quot;: &quot;check_consistency&quot;
+    },
+    {
+      &quot;path&quot;: &quot;/validation/plan/risk&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;handler&quot;: &quot;evaluate_plan&quot;
+    }
+  ]
+}
+</code></pre>
+<h3>IAM Policy for Validation Connector</h3>
+<p><strong>What this is:</strong> Permissions to invoke your validation Lambda functions.</p>
+<p><strong>Simpler than external connectors:</strong> No secrets or VPC networking needed since it's internal.</p>
+<pre><code>
+{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;LambdaInvoke&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;lambda:InvokeFunction&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:lambda:us-east-1:ACCOUNT_ID:function:security-validation&quot;
+      ]
+    },
+    {
+      &quot;Sid&quot;: &quot;CloudWatchLogs&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;logs:CreateLogGroup&quot;,
+        &quot;logs:CreateLogStream&quot;,
+        &quot;logs:PutLogEvents&quot;
+      ],
+      &quot;Resource&quot;: &quot;arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/agentcore/gateway/validation-*&quot;
+    }
+  ]
+}
+</code></pre>
+<hr>
+<h2>Deploying Tools on AgentCore Gateway</h2>
+<p><strong>What this section covers:</strong> Step-by-step instructions for deploying all gateway tools to AWS.</p>
+<p><strong>Prerequisites:</strong> AWS CLI configured, appropriate IAM permissions, credentials for all external systems.</p>
+<p><strong>Time required:</strong> 30-45 minutes for initial setup.</p>
+<p><strong>Order matters:</strong> Follow these steps in sequence - you need secrets before creating roles, and roles before registering connectors.</p>
+<h3>Step 1: Create Secrets</h3>
+<p><strong>What this does:</strong> Stores all external system credentials securely in AWS Secrets Manager.</p>
+<p><strong>Important:</strong> Replace placeholder values with your actual credentials before running these commands.</p>
+<p><strong>Security:</strong> These commands create secrets with default KMS encryption. For additional security, specify a custom KMS key with <code>--kms-key-id</code>.</p>
+<p><strong>Verification:</strong> After creating, verify with <code>aws secretsmanager get-secret-value --secret-id <name></code> (be careful not to log the output!).</p>
+<pre><code>
+# Salesforce credentials
+aws secretsmanager create-secret \
+  --name salesforce-credentials \
+  --secret-string &#39;{
+    &quot;client_id&quot;: &quot;your-client-id&quot;,
+    &quot;client_secret&quot;: &quot;your-client-secret&quot;,
+    &quot;username&quot;: &quot;user@company.com&quot;,
+    &quot;password&quot;: &quot;password&quot;,
+    &quot;security_token&quot;: &quot;token&quot;
+  }&#39;
+
+# Confluence credentials
+aws secretsmanager create-secret \
+  --name confluence-credentials \
+  --secret-string &#39;{
+    &quot;email&quot;: &quot;user@company.com&quot;,
+    &quot;api_token&quot;: &quot;your-api-token&quot;
+  }&#39;
+
+# ServiceNow credentials
+aws secretsmanager create-secret \
+  --name servicenow-credentials \
+  --secret-string &#39;{
+    &quot;client_id&quot;: &quot;your-client-id&quot;,
+    &quot;client_secret&quot;: &quot;your-client-secret&quot;,
+    &quot;username&quot;: &quot;user&quot;,
+    &quot;password&quot;: &quot;password&quot;
+  }&#39;
+
+# Billing mTLS certificate
+aws secretsmanager create-secret \
+  --name billing-mtls-cert \
+  --secret-string &quot;$(cat billing-cert.json)&quot;
+</code></pre>
+<h3>Step 2: Create Gateway Connector IAM Roles</h3>
+<p><strong>What this does:</strong> Creates IAM roles that give gateway connectors permission to access AWS services.</p>
+<p><strong>How it works:</strong></p>
+<ol>
+<li>Creates a trust policy allowing Bedrock service to assume the role</li>
+<li>Creates a role for each connector</li>
+<li>Attaches the appropriate policy to each role</li>
+</ol>
+<p><strong>Policy files:</strong> You need to create the policy JSON files first (salesforce-policy.json, etc.) using the examples from earlier sections.</p>
+<p><strong>Verification:</strong> Check roles in IAM console to ensure policies are attached correctly.</p>
+<pre><code>
+# Create trust policy
+cat &gt; trust-policy.json &lt;&lt; &#39;EOF&#39;
+{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Principal&quot;: {
+        &quot;Service&quot;: &quot;bedrock.amazonaws.com&quot;
+      },
+      &quot;Action&quot;: &quot;sts:AssumeRole&quot;
+    }
+  ]
+}
+EOF
+
+# Create roles for each connector
+for connector in salesforce confluence billing servicenow validation; do
+  aws iam create-role \
+    --role-name agentcore-gateway-${connector}-role \
+    --assume-role-policy-document file://trust-policy.json
+  
+  aws iam put-role-policy \
+    --role-name agentcore-gateway-${connector}-role \
+    --policy-name ${connector}-connector-policy \
+    --policy-document file://${connector}-policy.json
+done
+</code></pre>
+<h3>Step 3: Register Gateway Connectors</h3>
+<p><strong>What this does:</strong> Registers each connector with AgentCore so the agent can use them.</p>
+<p><strong>Note:</strong> This is a simplified example. Actual registration depends on your AgentCore setup and might require additional configuration.</p>
+<p><strong>OpenAPI schema:</strong> You need to provide an OpenAPI specification for each connector describing its endpoints and parameters.</p>
+<p><strong>Repeat for all connectors:</strong> Run similar commands for Confluence, Billing, ServiceNow, and Validation connectors.</p>
+<pre><code>
+# Register Salesforce connector
+aws bedrock-agent create-agent-action-group \
+  --agent-id &lt;agent-id&gt; \
+  --agent-version DRAFT \
+  --action-group-name salesforce-tools \
+  --action-group-executor &#39;{&quot;customControl&quot;: &quot;RETURN_CONTROL&quot;}&#39; \
+  --api-schema &#39;{&quot;payload&quot;: &quot;&lt;openapi-schema&gt;&quot;}&#39;
+
+# Repeat for other connectors
+</code></pre>
+<h3>Step 4: Configure VPC Endpoints (for private connectivity)</h3>
+<p><strong>What this does:</strong> Creates VPC endpoints for private connectivity to external systems.</p>
+<p><strong>When to use:</strong> For maximum security, especially for billing and other sensitive systems.</p>
+<p><strong>How it works:</strong> Traffic goes through AWS's private network instead of the public internet.</p>
+<p><strong>Note:</strong> Not all services support PrivateLink. Check with your service provider.</p>
+<p><strong>Cost:</strong> VPC endpoints have hourly charges. Calculate costs before deploying.</p>
+<pre><code>
+# Create VPC endpoint for Salesforce (if using PrivateLink)
+aws ec2 create-vpc-endpoint \
+  --vpc-id vpc-xxx \
+  --service-name com.amazonaws.vpce.us-east-1.salesforce \
+  --vpc-endpoint-type Interface \
+  --subnet-ids subnet-xxx subnet-yyy \
+  --security-group-ids sg-xxx
+</code></pre>
+<hr>
+<h2>Consolidated IAM Policy</h2>
+<p><strong>What this is:</strong> A single IAM policy that grants all permissions needed by AgentCore Gateway.</p>
+<p><strong>When to use:</strong> For simplified management, attach this one policy instead of separate policies per connector.</p>
+<p><strong>Trade-off:</strong> Easier to manage but less granular. For maximum security, use separate policies per connector.</p>
+<p><strong>How to use:</strong> Attach this policy to the AgentCore Gateway execution role.</p>
+<p>For simplified management, use this consolidated policy for the AgentCore Gateway execution role:</p>
+<pre><code>
+{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;SecretsManagerAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;secretsmanager:GetSecretValue&quot;,
+        &quot;secretsmanager:DescribeSecret&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:salesforce-credentials*&quot;,
+        &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:confluence-credentials*&quot;,
+        &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:servicenow-credentials*&quot;,
+        &quot;arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:billing-*&quot;
+      ]
+    },
+    {
+      &quot;Sid&quot;: &quot;CloudWatchLogs&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;logs:CreateLogGroup&quot;,
+        &quot;logs:CreateLogStream&quot;,
+        &quot;logs:PutLogEvents&quot;,
+        &quot;logs:DescribeLogGroups&quot;,
+        &quot;logs:DescribeLogStreams&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/agentcore/gateway/*&quot;
+      ]
+    },
+    {
+      &quot;Sid&quot;: &quot;VPCNetworkAccess&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;ec2:CreateNetworkInterface&quot;,
+        &quot;ec2:DescribeNetworkInterfaces&quot;,
+        &quot;ec2:DeleteNetworkInterface&quot;,
+        &quot;ec2:AssignPrivateIpAddresses&quot;,
+        &quot;ec2:UnassignPrivateIpAddresses&quot;,
+        &quot;ec2:DescribeVpcEndpoints&quot;,
+        &quot;ec2:DescribeVpcEndpointServices&quot;,
+        &quot;ec2:DescribeSubnets&quot;,
+        &quot;ec2:DescribeSecurityGroups&quot;
+      ],
+      &quot;Resource&quot;: &quot;*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;LambdaInvoke&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;lambda:InvokeFunction&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:lambda:us-east-1:ACCOUNT_ID:function:security-validation&quot;,
+        &quot;arn:aws:lambda:us-east-1:ACCOUNT_ID:function:agentcore-gateway-*&quot;
+      ]
+    },
+    {
+      &quot;Sid&quot;: &quot;XRayTracing&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;xray:PutTraceSegments&quot;,
+        &quot;xray:PutTelemetryRecords&quot;,
+        &quot;xray:GetSamplingRules&quot;,
+        &quot;xray:GetSamplingTargets&quot;
+      ],
+      &quot;Resource&quot;: &quot;*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;KMSDecrypt&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [
+        &quot;kms:Decrypt&quot;,
+        &quot;kms:GenerateDataKey&quot;
+      ],
+      &quot;Resource&quot;: [
+        &quot;arn:aws:kms:us-east-1:ACCOUNT_ID:key/*&quot;
+      ],
+      &quot;Condition&quot;: {
+        &quot;StringEquals&quot;: {
+          &quot;kms:ViaService&quot;: &quot;secretsmanager.us-east-1.amazonaws.com&quot;
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<hr>
+<h2>Terraform Module for Gateway Tools</h2>
+<p><strong>What this is:</strong> Terraform code to automate the deployment of all gateway infrastructure.</p>
+<p><strong>Why use Terraform:</strong> Infrastructure as code makes deployments repeatable, version-controlled, and less error-prone.</p>
+<p><strong>How to use:</strong> Add this code to your <code>terraform/gateway-tools.tf</code> file and run <code>terraform apply</code>.</p>
+<p><strong>What it creates:</strong></p>
+<ul>
+<li>Secrets Manager secrets for all external system credentials</li>
+<li>IAM roles and policies for gateway connectors</li>
+<li>CloudWatch log groups for monitoring</li>
+<li>Outputs for easy reference</li>
+</ul>
+<p><strong>Customization:</strong> Update the <code>name</code> values and tags to match your naming conventions.</p>
+<p>Add this to your Terraform configuration to deploy gateway tool infrastructure:</p>
+<pre><code>
+# terraform/gateway-tools.tf
+
+# Secrets for external system credentials
+resource &quot;aws_secretsmanager_secret&quot; &quot;salesforce&quot; {
+  name = &quot;agentcore-gateway/salesforce-credentials&quot;
+  tags = local.common_tags
+}
+
+resource &quot;aws_secretsmanager_secret&quot; &quot;confluence&quot; {
+  name = &quot;agentcore-gateway/confluence-credentials&quot;
+  tags = local.common_tags
+}
+
+resource &quot;aws_secretsmanager_secret&quot; &quot;servicenow&quot; {
+  name = &quot;agentcore-gateway/servicenow-credentials&quot;
+  tags = local.common_tags
+}
+
+resource &quot;aws_secretsmanager_secret&quot; &quot;billing&quot; {
+  name = &quot;agentcore-gateway/billing-mtls-cert&quot;
+  tags = local.common_tags
+}
+
+# IAM Role for Gateway Connectors
+resource &quot;aws_iam_role&quot; &quot;gateway_connector&quot; {
+  name = &quot;agentcore-gateway-connector-${var.environment}&quot;
+  
+  assume_role_policy = jsonencode({
+    Version = &quot;2012-10-17&quot;
+    Statement = [
+      {
+        Effect = &quot;Allow&quot;
+        Principal = {
+          Service = &quot;bedrock.amazonaws.com&quot;
+        }
+        Action = &quot;sts:AssumeRole&quot;
+      }
+    ]
+  })
+  
+  tags = local.common_tags
+}
+
+resource &quot;aws_iam_role_policy&quot; &quot;gateway_secrets&quot; {
+  name = &quot;secrets-access&quot;
+  role = aws_iam_role.gateway_connector.id
+  
+  policy = jsonencode({
+    Version = &quot;2012-10-17&quot;
+    Statement = [
+      {
+        Effect = &quot;Allow&quot;
+        Action = [
+          &quot;secretsmanager:GetSecretValue&quot;,
+          &quot;secretsmanager:DescribeSecret&quot;
+        ]
+        Resource = [
+          aws_secretsmanager_secret.salesforce.arn,
+          aws_secretsmanager_secret.confluence.arn,
+          aws_secretsmanager_secret.servicenow.arn,
+          aws_secretsmanager_secret.billing.arn
+        ]
+      }
+    ]
+  })
+}
+
+resource &quot;aws_iam_role_policy&quot; &quot;gateway_logs&quot; {
+  name = &quot;cloudwatch-logs&quot;
+  role = aws_iam_role.gateway_connector.id
+  
+  policy = jsonencode({
+    Version = &quot;2012-10-17&quot;
+    Statement = [
+      {
+        Effect = &quot;Allow&quot;
+        Action = [
+          &quot;logs:CreateLogGroup&quot;,
+          &quot;logs:CreateLogStream&quot;,
+          &quot;logs:PutLogEvents&quot;
+        ]
+        Resource = &quot;arn:aws:logs:${var.aws_region}:${local.account_id}:log-group:/aws/agentcore/gateway/*&quot;
+      }
+    ]
+  })
+}
+
+resource &quot;aws_iam_role_policy&quot; &quot;gateway_vpc&quot; {
+  name = &quot;vpc-access&quot;
+  role = aws_iam_role.gateway_connector.id
+  
+  policy = jsonencode({
+    Version = &quot;2012-10-17&quot;
+    Statement = [
+      {
+        Effect = &quot;Allow&quot;
+        Action = [
+          &quot;ec2:CreateNetworkInterface&quot;,
+          &quot;ec2:DescribeNetworkInterfaces&quot;,
+          &quot;ec2:DeleteNetworkInterface&quot;
+        ]
+        Resource = &quot;*&quot;
+      }
+    ]
+  })
+}
+
+# CloudWatch Log Groups for Gateway
+resource &quot;aws_cloudwatch_log_group&quot; &quot;gateway_salesforce&quot; {
+  name              = &quot;/aws/agentcore/gateway/salesforce-${var.environment}&quot;
+  retention_in_days = var.log_retention_days
+  tags              = local.common_tags
+}
+
+resource &quot;aws_cloudwatch_log_group&quot; &quot;gateway_confluence&quot; {
+  name              = &quot;/aws/agentcore/gateway/confluence-${var.environment}&quot;
+  retention_in_days = var.log_retention_days
+  tags              = local.common_tags
+}
+
+resource &quot;aws_cloudwatch_log_group&quot; &quot;gateway_billing&quot; {
+  name              = &quot;/aws/agentcore/gateway/billing-${var.environment}&quot;
+  retention_in_days = var.log_retention_days
+  tags              = local.common_tags
+}
+
+resource &quot;aws_cloudwatch_log_group&quot; &quot;gateway_servicenow&quot; {
+  name              = &quot;/aws/agentcore/gateway/servicenow-${var.environment}&quot;
+  retention_in_days = var.log_retention_days
+  tags              = local.common_tags
+}
+
+# Outputs
+output &quot;gateway_connector_role_arn&quot; {
+  description = &quot;Gateway connector IAM role ARN&quot;
+  value       = aws_iam_role.gateway_connector.arn
+}
+
+output &quot;gateway_secrets&quot; {
+  description = &quot;Gateway secrets ARNs&quot;
+  value = {
+    salesforce = aws_secretsmanager_secret.salesforce.arn
+    confluence = aws_secretsmanager_secret.confluence.arn
+    servicenow = aws_secretsmanager_secret.servicenow.arn
+    billing    = aws_secretsmanager_secret.billing.arn
+  }
+}
+</code></pre>
+<hr>
+<h2>Security Best Practices</h2>
+<p><strong>What this section covers:</strong> Essential security practices for running gateway tools in production.</p>
+<p><strong>Why this matters:</strong> Gateway tools handle sensitive data and credentials. Following these practices prevents security breaches.</p>
+<p><strong>Compliance:</strong> Many of these practices are required by security frameworks like SOC 2, ISO 27001, and PCI DSS.</p>
+<p><strong>Implementation priority:</strong> Start with #1 (Least Privilege) and #5 (Encryption) - these are the most critical.</p>
+<ol>
+<li><strong>Least Privilege</strong>: Each connector should have minimal permissions required</li>
+</ol>
+<p>   - Only grant access to specific secrets, not all secrets</p>
+<p>   - Use resource-level permissions, not wildcards</p>
+<p>   - Review permissions quarterly and remove unused ones</p>
+<ol>
+<li><strong>Secret Rotation</strong>: Enable automatic rotation for credentials</li>
+</ol>
+<p>   - Rotate every 90 days minimum</p>
+<p>   - Use AWS Secrets Manager rotation feature</p>
+<p>   - Test rotation in non-prod first</p>
+<ol>
+<li><strong>VPC Isolation</strong>: Use VPC endpoints for private connectivity</li>
+</ol>
+<p>   - Keeps traffic off public internet</p>
+<p>   - Reduces attack surface</p>
+<p>   - Required for PCI compliance</p>
+<ol>
+<li><strong>Audit Logging</strong>: Enable CloudTrail for all API calls</li>
+</ol>
+<p>   - Track who accessed what and when</p>
+<p>   - Required for compliance audits</p>
+<p>   - Set up alerts for suspicious activity</p>
+<ol>
+<li><strong>Encryption</strong>: Use KMS for secret encryption at rest</li>
+</ol>
+<p>   - Use customer-managed keys for maximum control</p>
+<p>   - Enable key rotation</p>
+<p>   - Restrict key usage to specific services</p>
+<ol>
+<li><strong>Network Security</strong>: Restrict security groups to required ports only</li>
+</ol>
+<p>   - Use least-privilege network rules</p>
+<p>   - Document all allowed connections</p>
+<p>   - Review rules quarterly</p>
+<h2>Monitoring and Alerting</h2>
+<p><strong>What this section covers:</strong> How to set up alerts for gateway tool issues.</p>
+<p><strong>Why monitoring matters:</strong> Catch problems before they impact customers. Gateway failures can block all agent operations.</p>
+<p><strong>What to monitor:</strong></p>
+<ul>
+<li>Error rates (should be near zero)</li>
+<li>Latency (should be under 1 second)</li>
+<li>Throttling (indicates capacity issues)</li>
+<li>Secret access failures (indicates credential problems)</li>
+</ul>
+<p><strong>Alert destinations:</strong> Send to SNS topic connected to email, Slack, or PagerDuty.</p>
+<pre><code>
+# Create CloudWatch alarm for gateway errors
+aws cloudwatch put-metric-alarm \
+  --alarm-name &quot;AgentCore-Gateway-Errors&quot; \
+  --metric-name &quot;Errors&quot; \
+  --namespace &quot;AWS/AgentCore/Gateway&quot; \
+  --statistic &quot;Sum&quot; \
+  --period 300 \
+  --threshold 5 \
+  --comparison-operator &quot;GreaterThanThreshold&quot; \
+  --evaluation-periods 2 \
+  --alarm-actions &quot;arn:aws:sns:us-east-1:ACCOUNT_ID:alerts&quot;
+</code></pre>
+</tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Highlight current page in navigation
+        const currentPage = window.location.pathname.split('/').pop().replace('.html', '');
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            if (link.getAttribute('data-page') === currentPage) {
+                link.classList.add('active');
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1024 && 
+                !sidebar.contains(event.target) && 
+                !toggle.contains(event.target) &&
+                sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

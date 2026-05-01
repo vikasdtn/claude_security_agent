@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Installation Guide - Security Agent Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-code: #f5f5f5;
+            --text-primary: #2c3e50;
+            --text-secondary: #546e7a;
+            --border-color: #e0e0e0;
+            --accent-color: #5c6bc0;
+            --accent-hover: #3f51b5;
+            --code-text: #c7254e;
+            --nav-width: 280px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--nav-width);
+            background-color: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 200;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .sidebar-header a:hover {
+            color: var(--accent-hover);
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.6rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-left-color: var(--accent-color);
+        }
+
+        .nav-link.active {
+            background-color: var(--bg-secondary);
+            color: var(--accent-color);
+            font-weight: 600;
+            border-left-color: var(--accent-color);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 300;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--nav-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .content {
+            background-color: var(--bg-primary);
+            padding: 3rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        code {
+            background-color: var(--bg-code);
+            color: var(--code-text);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background-color: var(--bg-code);
+            padding: 1.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        pre code {
+            background-color: transparent;
+            color: var(--text-primary);
+            padding: 0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: var(--bg-primary);
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1rem;
+            margin: 1.5rem 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 2rem 0;
+        }
+
+        .note {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --nav-width: 0;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .header {
+                padding-left: 4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem 1rem 1rem 4rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+            }
+
+            pre {
+                padding: 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Documentation</h2>
+            <a href="index.html">← Home</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Getting Started</div>
+            <a href="installation-guide.html" class="nav-link" data-page="installation-guide">Installation Guide</a>
+            <a href="architecture-design.html" class="nav-link" data-page="architecture-design">Architecture Design</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Developer Resources</div>
+            <a href="api-reference.html" class="nav-link" data-page="api-reference">API Reference</a>
+            <a href="developer-guide.html" class="nav-link" data-page="developer-guide">Developer Guide</a>
+            <a href="code-walkthrough.html" class="nav-link" data-page="code-walkthrough">Code Walkthrough</a>
+            <a href="file-guide.html" class="nav-link" data-page="file-guide">File Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Integration</div>
+            <a href="gateway-tools-guide.html" class="nav-link" data-page="gateway-tools-guide">Gateway Tools Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Operations</div>
+            <a href="operational-guide.html" class="nav-link" data-page="operational-guide">Operational Guide</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-content">
+                <h1>Installation Guide</h1>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="content">
+<h1>Installation Guide</h1>
+<h2>Prerequisites</h2>
+<ul>
+<li>AWS Account with appropriate permissions</li>
+<li>AWS CLI configured with credentials</li>
+<li>Terraform >= 1.5.0</li>
+<li>Docker >= 20.0</li>
+<li>Python >= 3.11</li>
+</ul>
+<h2>Quick Start</h2>
+<h3>1. Clone and Setup</h3>
+<pre><code>
+cd security-agent
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+</code></pre>
+<h3>2. Configure AWS Credentials</h3>
+<pre><code>
+aws configure
+# Enter your AWS Access Key ID, Secret Access Key, and region
+</code></pre>
+<h3>3. Deploy Infrastructure</h3>
+<pre><code>
+cd terraform
+
+# Initialize Terraform
+terraform init
+
+# Create terraform.tfvars from example
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars with your settings
+
+# Plan deployment
+terraform plan
+
+# Apply infrastructure
+terraform apply
+</code></pre>
+<h3>4. Build and Push Docker Image</h3>
+<pre><code>
+# Get ECR repository URL from Terraform output
+ECR_URL=$(terraform output -raw ecr_repository_url)
+
+# Login to ECR
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin $ECR_URL
+
+# Build image
+cd ../docker
+docker build -t security-agent:latest -f Dockerfile ..
+
+# Tag and push
+docker tag security-agent:latest $ECR_URL:latest
+docker push $ECR_URL:latest
+</code></pre>
+<h3>5. Deploy Container to AgentCore Runtime</h3>
+<pre><code>
+# Make deployment script executable
+chmod +x scripts/deploy-agentcore.sh
+
+# Deploy to AgentCore Runtime
+./scripts/deploy-agentcore.sh dev us-east-1
+
+# Get AgentCore endpoint
+AGENTCORE_ENDPOINT=$(terraform output -raw agentcore_endpoint)
+echo &quot;AgentCore Endpoint: $AGENTCORE_ENDPOINT&quot;
+
+# Test AgentCore invocation
+curl -X POST $AGENTCORE_ENDPOINT/invoke \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{
+    &quot;mode&quot;: &quot;intent_verification&quot;,
+    &quot;customer_id&quot;: &quot;TEST-001&quot;,
+    &quot;sms_otp_verified&quot;: true,
+    &quot;customer_intent&quot;: &quot;balance_inquiry&quot;
+  }&#39;
+</code></pre>
+<h3>6. Verify Deployment</h3>
+<pre><code>
+# Check AgentCore service status
+aws agentcore describe-service \
+  --service-name security-agent-dev \
+  --region us-east-1
+
+# Check container health
+aws agentcore list-tasks \
+  --service-name security-agent-dev \
+  --region us-east-1
+
+# View logs
+aws logs tail /aws/agentcore/security-agent-dev --follow
+</code></pre>
+<h2>Environment Variables</h2>
+<table>
+<thead><tr>
+<th>Variable</th>
+<th>Description</th>
+<th>Default</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>AWS_REGION</code></td>
+<td>AWS region</td>
+<td><code>us-east-1</code></td>
+</tr>
+<tr>
+<td><code>BEDROCK<em>MODEL</em>ID</code></td>
+<td>Claude model ID</td>
+<td><code>anthropic.claude-3-5-sonnet-20241022-v2:0</code></td>
+</tr>
+<tr>
+<td><code>LOG_LEVEL</code></td>
+<td>Logging level</td>
+<td><code>INFO</code></td>
+</tr>
+<tr>
+<td><code>MEMORY_TABLE</code></td>
+<td>DynamoDB table name</td>
+<td><code>security-agent-memory</code></td>
+</tr>
+<tr>
+<td><code>AGENTCORE<em>GATEWAY</em>URL</code></td>
+<td>AgentCore Gateway URL</td>
+<td>-</td>
+</tr>
+<h2>Terraform Variables</h2>
+<tr>
+<td>Variable</td>
+<td>Description</td>
+<td>Default</td>
+</tr>
+<tr>
+<td>----------</td>
+<td>-------------</td>
+<td>---------</td>
+</tr>
+<tr>
+<td><code>aws_region</code></td>
+<td>AWS region</td>
+<td><code>us-east-1</code></td>
+</tr>
+<tr>
+<td><code>environment</code></td>
+<td>Environment (dev/staging/prod)</td>
+<td><code>dev</code></td>
+</tr>
+<tr>
+<td><code>bedrock<em>model</em>id</code></td>
+<td>Bedrock model ID</td>
+<td><code>anthropic.claude-3-5-sonnet-20241022-v2:0</code></td>
+</tr>
+<tr>
+<td><code>agent<em>memory</em>size</code></td>
+<td>Memory size (MB)</td>
+<td><code>1024</code></td>
+</tr>
+<tr>
+<td><code>agent_timeout</code></td>
+<td>Timeout (seconds)</td>
+<td><code>300</code></td>
+</tr>
+<h2>Troubleshooting</h2>
+<h3>Common Issues</h3>
+<ol>
+<li><strong>ECR Push Fails</strong>: Ensure Docker is running and AWS credentials have ECR permissions</li>
+<li><strong>Terraform State Lock</strong>: Check DynamoDB table for state lock</li>
+<li><strong>Bedrock Access Denied</strong>: Verify IAM role has Bedrock permissions</li>
+</ol>
+<h3>Logs</h3>
+<pre><code>
+# View CloudWatch logs
+aws logs tail /aws/agentcore/security-agent-dev --follow
+</code></pre>
+</tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Highlight current page in navigation
+        const currentPage = window.location.pathname.split('/').pop().replace('.html', '');
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            if (link.getAttribute('data-page') === currentPage) {
+                link.classList.add('active');
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1024 && 
+                !sidebar.contains(event.target) && 
+                !toggle.contains(event.target) &&
+                sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

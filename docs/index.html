@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Agent Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #2c3e50;
+            --text-secondary: #546e7a;
+            --border-color: #e0e0e0;
+            --accent-color: #5c6bc0;
+            --accent-hover: #3f51b5;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+        }
+
+        .header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .intro {
+            background-color: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 3rem;
+            border-left: 4px solid var(--accent-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .intro p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .doc-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .doc-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: var(--accent-color);
+        }
+
+        .doc-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .doc-title a {
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .doc-title a:hover {
+            color: var(--accent-color);
+        }
+
+        .doc-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+        }
+
+        .doc-badge.setup {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .doc-badge.reference {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .doc-badge.guide {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+
+        .doc-badge.operations {
+            background-color: #f3e5f5;
+            color: #6a1b9a;
+        }
+
+        .doc-summary {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .doc-usage {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            padding: 0.75rem;
+            background-color: var(--bg-secondary);
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .doc-usage strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .quick-nav {
+            background-color: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 3rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .quick-nav h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .quick-nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .quick-nav-link {
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quick-nav-link:hover {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            transform: translateX(4px);
+        }
+
+        .quick-nav-link::before {
+            content: '→';
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 2rem 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .container {
+                padding: 2rem 1rem;
+            }
+
+            .docs-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .doc-card {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Security Agent Documentation</h1>
+        <p>AI-powered security verification system built on AWS AgentCore Runtime with Strands SDK and Claude</p>
+    </div>
+
+    <div class="container">
+        <div class="intro">
+            <p>
+                The Security Agent validates customer requests and execution plans using AI-powered risk assessment. 
+                It operates in two modes: <strong>Intent Verification</strong> for validating customer requests from Amazon Connect, 
+                and <strong>Execution Plan Verification</strong> for analyzing multi-step workflows before execution. 
+                This documentation provides comprehensive guides for deployment, integration, and operations.
+            </p>
+        </div>
+
+        <div class="quick-nav">
+            <h3>Quick Navigation</h3>
+            <div class="quick-nav-grid">
+                <a href="installation-guide.html" class="quick-nav-link">Installation Guide</a>
+                <a href="architecture-design.html" class="quick-nav-link">Architecture Design</a>
+                <a href="api-reference.html" class="quick-nav-link">API Reference</a>
+                <a href="developer-guide.html" class="quick-nav-link">Developer Guide</a>
+                <a href="code-walkthrough.html" class="quick-nav-link">Code Walkthrough</a>
+                <a href="file-guide.html" class="quick-nav-link">File Guide</a>
+                <a href="gateway-tools-guide.html" class="quick-nav-link">Gateway Tools Guide</a>
+                <a href="operational-guide.html" class="quick-nav-link">Operational Guide</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">Getting Started</h2>
+        <div class="docs-grid">
+            <div class="doc-card">
+                <span class="doc-badge setup">Setup</span>
+                <div class="doc-title">
+                    <a href="installation-guide.html">Installation Guide</a>
+                </div>
+                <p class="doc-summary">
+                    Step-by-step instructions for deploying the Security Agent to AWS. Covers prerequisites, 
+                    infrastructure provisioning with Terraform, Docker container deployment, and initial configuration.
+                </p>
+                <div class="doc-usage">
+                    <strong>Use this when:</strong> Setting up the Security Agent for the first time or deploying to a new environment.
+                </div>
+            </div>
+
+            <div class="doc-card">
+                <span class="doc-badge reference">Reference</span>
+                <div class="doc-title">
+                    <a href="architecture-design.html">Architecture Design</a>
+                </div>
+                <p class="doc-summary">
+                    Comprehensive overview of system architecture, components, data flow diagrams, AWS service integration, 
+                    and design decisions. Explains how all pieces work together.
+                </p>
+                <div class="doc-usage">
+                    <strong>Use this when:</strong> Understanding the system architecture or planning modifications.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Developer Resources</h2>
+        <div class="docs-grid">
+            <div class="doc-card">
+                <span class="doc-badge reference">Reference</span>
+                <div class="doc-title">
+                    <a href="api-reference.html">API Reference</a>
+                </div>
+                <p class="doc-summary">
+                    Complete API documentation with request/response formats, authentication details, and code examples 
+                    in Python, Node.js, and Java for both verification modes.
+                </p>
+                <div class="doc-usage">
+                    <strong>Use this when:</strong> Integrating external systems or implementing client applications.
+                </div>
+            </div>
+
+            <div class="doc-card">
+                <span class="doc-badge guide">Guide</span>
+                <div class="doc-title">
+                    <a href="developer-guide.html">Developer Guide</a>
+                </div>
+                <p class="doc-summary">
+                    Practical guide for developers working on the codebase. Covers development environment setup, 
+                    coding standards, testing procedures, and contribution guidelines.
+                </p>
+                <div class="doc-usage">
+                    <strong>Use this when:</strong> Contributing code, fixing bugs, or adding features.
+                </div>
+            </div>
+
+            <div class="doc-card">
+                <span class="doc-badge guide">Guide</span>
+                <div class="doc-title">
+                    <a href="code-walkthrough.html">Code Walkthrough</a>
+                </div>
+                <p class="doc-summary">
+                    Detailed walkthrough of the codebase explaining how components work together. Covers entry points, 
+                    core logic, verification modes, tools, and data models.
+                </p>
+                <div class="doc-usage">
+                    <strong>Use this when:</strong> Understanding code flow or debugging issues.
+                </div>
+            </div>
+
+            <div class="doc-card">
+                <span class="doc-badge reference">Reference</span>
+                <div class="doc-title">
+                    <a href="file-guide.html">File Guide</a>
+                </div>
+                <p class="doc-summary">
+                    Complete inventory of all files in the workspace with descriptions of their purpose and 
+                    deployment locations. Organized by category for easy navigation.
+                </p>
+                <div class="doc-usage">
+                    <strong>Use this when:</strong> Locating specific files or understanding project structure.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Integration & Configuration</h2>
+        <div class="docs-grid">
+            <div class="doc-card">
+                <span class="doc-badge guide">Guide</span>
+                <div class="doc-title">
+                    <a href="gateway-tools-guide.html">Gateway Tools Guide</a>
+                </div>
+                <p class="doc-summary">
+                    Comprehensive guide for configuring AgentCore Gateway tools that connect to external systems 
+                    (Salesforce, Confluence, Billing, ServiceNow). Includes IAM policies and Terraform examples.
+                </p>
+                <div class="doc-usage">
+                    <strong>Use this when:</strong> Setting up external system integrations or configuring gateway connectors.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Operations & Maintenance</h2>
+        <div class="docs-grid">
+            <div class="doc-card">
+                <span class="doc-badge operations">Operations</span>
+                <div class="doc-title">
+                    <a href="operational-guide.html">Operational Guide</a>
+                </div>
+                <p class="doc-summary">
+                    Day-to-day operations manual covering deployment procedures, monitoring setup, troubleshooting, 
+                    backup and recovery, scaling strategies, and security operations.
+                </p>
+                <div class="doc-usage">
+                    <strong>Use this when:</strong> Operating the agent in production or troubleshooting issues.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Security Agent Documentation</p>
+        <p style="margin-top: 0.5rem; font-size: 0.85rem;">Built on AWS AgentCore Runtime with Strands SDK and Claude</p>
+    </div>
+</body>
+</html>

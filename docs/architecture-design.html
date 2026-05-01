@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture Design Document - Security Agent Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-code: #f5f5f5;
+            --text-primary: #2c3e50;
+            --text-secondary: #546e7a;
+            --border-color: #e0e0e0;
+            --accent-color: #5c6bc0;
+            --accent-hover: #3f51b5;
+            --code-text: #c7254e;
+            --nav-width: 280px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--nav-width);
+            background-color: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 200;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .sidebar-header a:hover {
+            color: var(--accent-hover);
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.6rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-left-color: var(--accent-color);
+        }
+
+        .nav-link.active {
+            background-color: var(--bg-secondary);
+            color: var(--accent-color);
+            font-weight: 600;
+            border-left-color: var(--accent-color);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 300;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--nav-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .content {
+            background-color: var(--bg-primary);
+            padding: 3rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        code {
+            background-color: var(--bg-code);
+            color: var(--code-text);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background-color: var(--bg-code);
+            padding: 1.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        pre code {
+            background-color: transparent;
+            color: var(--text-primary);
+            padding: 0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: var(--bg-primary);
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1rem;
+            margin: 1.5rem 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 2rem 0;
+        }
+
+        .note {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --nav-width: 0;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .header {
+                padding-left: 4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem 1rem 1rem 4rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+            }
+
+            pre {
+                padding: 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Documentation</h2>
+            <a href="index.html">← Home</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Getting Started</div>
+            <a href="installation-guide.html" class="nav-link" data-page="installation-guide">Installation Guide</a>
+            <a href="architecture-design.html" class="nav-link" data-page="architecture-design">Architecture Design</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Developer Resources</div>
+            <a href="api-reference.html" class="nav-link" data-page="api-reference">API Reference</a>
+            <a href="developer-guide.html" class="nav-link" data-page="developer-guide">Developer Guide</a>
+            <a href="code-walkthrough.html" class="nav-link" data-page="code-walkthrough">Code Walkthrough</a>
+            <a href="file-guide.html" class="nav-link" data-page="file-guide">File Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Integration</div>
+            <a href="gateway-tools-guide.html" class="nav-link" data-page="gateway-tools-guide">Gateway Tools Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Operations</div>
+            <a href="operational-guide.html" class="nav-link" data-page="operational-guide">Operational Guide</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-content">
+                <h1>Architecture Design Document</h1>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="content">
+<h1>Architecture Design Document</h1>
+<h2>Overview</h2>
+<p>The Security Agent is a verification system built on AWS AgentCore runtime using Strands SDK with Claude for reasoning. It provides security verification for customer intents and orchestrator execution plans in a telecommunications environment.</p>
+<h2>System Architecture</h2>
+<pre><code>
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              External Systems                                │
+├─────────────────┬─────────────────┬─────────────────┬───────────────────────┤
+│ Amazon Connect  │  Orchestrator   │  Utility Agents │  External Lambda      │
+│ (Code Hook)     │  Agent          │                 │                       │
+└────────┬────────┴────────┬────────┴────────┬────────┴───────────┬───────────┘
+         │                 │                 │                    │
+         ▼                 ▼                 ▼                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         AWS AgentCore Runtime                                │
+│  ┌───────────────────────────────────────────────────────────────────────┐  │
+│  │                        Security Agent                                  │  │
+│  │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────────┐   │  │
+│  │  │ Intent          │  │ Execution Plan  │  │ Strands Agent       │   │  │
+│  │  │ Verification    │  │ Verification    │  │ (Claude LLM)        │   │  │
+│  │  │ Mode            │  │ Mode            │  │                     │   │  │
+│  │  └────────┬────────┘  └────────┬────────┘  └──────────┬──────────┘   │  │
+│  │           │                    │                      │              │  │
+│  │           └────────────────────┼──────────────────────┘              │  │
+│  │                                │                                     │  │
+│  │  ┌─────────────────────────────┴─────────────────────────────────┐   │  │
+│  │  │                    AgentCore Gateway Tools                     │   │  │
+│  │  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐  │   │  │
+│  │  │  │Salesforce│ │Confluence│ │ Billing  │ │   ServiceNow     │  │   │  │
+│  │  │  │  Tools   │ │  Tools   │ │  Tools   │ │     Tools        │  │   │  │
+│  │  │  └──────────┘ └──────────┘ └──────────┘ └──────────────────┘  │   │  │
+│  │  └───────────────────────────────────────────────────────────────┘   │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
+│                                    │                                         │
+│  ┌─────────────────────────────────┴─────────────────────────────────────┐  │
+│  │                      AgentCore Memory Module                           │  │
+│  │                         (DynamoDB)                                     │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         AgentCore Gateway                                    │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────────┐   │
+│  │  Salesforce  │ │  Confluence  │ │   Billing    │ │    ServiceNow    │   │
+│  │     API      │ │     API      │ │    System    │ │       API        │   │
+│  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Components</h2>
+<h3>1. Security Agent Core</h3>
+<ul>
+<li>Built on Strands SDK</li>
+<li>Uses Claude (Bedrock) for reasoning</li>
+<li>Handles request routing between modes</li>
+</ul>
+<h3>2. Intent Verification Mode</h3>
+<p>Validates customer intent payloads from Amazon Connect:</p>
+<ul>
+<li>Checks payload completeness</li>
+<li>Verifies OTP status</li>
+<li>Assesses intent risk level</li>
+<li>Validates customer identity</li>
+</ul>
+<p>Risk Factors:</p>
+<ul>
+<li>OTP not verified (40% weight)</li>
+<li>High-risk intent (25% weight)</li>
+<li>Missing address (15% weight)</li>
+<li>Missing suburb (10% weight)</li>
+</ul>
+<h3>3. Execution Plan Verification Mode</h3>
+<p>Validates orchestrator execution plans:</p>
+<ul>
+<li>Analyzes step-by-step risks</li>
+<li>Checks data exposure</li>
+<li>Validates data consistency</li>
+<li>Assesses customer experience impact</li>
+</ul>
+<p>Risk Categories:</p>
+<ul>
+<li>High-risk actions (sim<em>swap, port</em>out, etc.)</li>
+<li>Sensitive data access/modification</li>
+<li>Multi-system data consistency</li>
+<li>Service interruption impact</li>
+</ul>
+<h3>4. AgentCore Gateway Tools</h3>
+<p>Integration tools for external systems:</p>
+<table>
+<thead><tr>
+<th>Tool Category</th>
+<th>Target System</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Salesforce</td>
+<td>CRM</td>
+<td>Customer profile, identity verification</td>
+</tr>
+<tr>
+<td>Confluence</td>
+<td>Knowledge Base</td>
+<td>Security policies, compliance requirements</td>
+</tr>
+<tr>
+<td>Billing</td>
+<td>Billing System</td>
+<td>Account status, payment verification</td>
+</tr>
+<tr>
+<td>ServiceNow</td>
+<td>ITSM</td>
+<td>Incidents, change requests</td>
+</tr>
+<h3>5. AgentCore Memory Module</h3>
+<ul>
+<li>DynamoDB-based interaction storage</li>
+<li>Session history tracking</li>
+<li>Customer interaction audit trail</li>
+</ul>
+<h2>Data Flow</h2>
+<h3>Intent Verification Flow</h3>
+<pre><code>
+1. Lambda receives Connect payload
+2. Lambda invokes Security Agent
+3. Agent checks payload completeness
+4. If incomplete: LLM reasons about risk, returns PENDING_INFO
+5. If complete: 
+   a. Validate customer via Gateway tools
+   b. Assess risk factors
+   c. Calculate risk score
+   d. Return verification response
+</code></pre>
+<h3>Execution Plan Verification Flow</h3>
+<pre><code>
+1. Orchestrator sends execution plan
+2. Agent analyzes each step
+3. Check for:
+   a. High-risk actions
+   b. Sensitive data access
+   c. Data consistency risks
+   d. CX impact
+4. Calculate aggregate risk
+5. Return verification response with recommendations
+</code></pre>
+<h2>Security Considerations</h2>
+<ul>
+<li>All external communication via AgentCore Gateway</li>
+<li>VPC endpoints for AWS services</li>
+<li>IAM roles with least privilege</li>
+<li>Encrypted data at rest (DynamoDB, S3)</li>
+<li>CloudWatch logging for audit</li>
+</ul>
+<h2>Scalability</h2>
+<ul>
+<li>Serverless architecture (AgentCore runtime)</li>
+<li>DynamoDB on-demand capacity</li>
+<li>VPC endpoints for reduced latency</li>
+<li>Multi-AZ deployment</li>
+</ul>
+</tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Highlight current page in navigation
+        const currentPage = window.location.pathname.split('/').pop().replace('.html', '');
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            if (link.getAttribute('data-page') === currentPage) {
+                link.classList.add('active');
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1024 && 
+                !sidebar.contains(event.target) && 
+                !toggle.contains(event.target) &&
+                sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

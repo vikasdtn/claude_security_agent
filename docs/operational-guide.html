@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operational Guide - Security Agent Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-code: #f5f5f5;
+            --text-primary: #2c3e50;
+            --text-secondary: #546e7a;
+            --border-color: #e0e0e0;
+            --accent-color: #5c6bc0;
+            --accent-hover: #3f51b5;
+            --code-text: #c7254e;
+            --nav-width: 280px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--nav-width);
+            background-color: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 200;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .sidebar-header a:hover {
+            color: var(--accent-hover);
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.6rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-left-color: var(--accent-color);
+        }
+
+        .nav-link.active {
+            background-color: var(--bg-secondary);
+            color: var(--accent-color);
+            font-weight: 600;
+            border-left-color: var(--accent-color);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 300;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--nav-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .content {
+            background-color: var(--bg-primary);
+            padding: 3rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        code {
+            background-color: var(--bg-code);
+            color: var(--code-text);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background-color: var(--bg-code);
+            padding: 1.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        pre code {
+            background-color: transparent;
+            color: var(--text-primary);
+            padding: 0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: var(--bg-primary);
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1rem;
+            margin: 1.5rem 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 2rem 0;
+        }
+
+        .note {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --nav-width: 0;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .header {
+                padding-left: 4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem 1rem 1rem 4rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+            }
+
+            pre {
+                padding: 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Documentation</h2>
+            <a href="index.html">← Home</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Getting Started</div>
+            <a href="installation-guide.html" class="nav-link" data-page="installation-guide">Installation Guide</a>
+            <a href="architecture-design.html" class="nav-link" data-page="architecture-design">Architecture Design</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Developer Resources</div>
+            <a href="api-reference.html" class="nav-link" data-page="api-reference">API Reference</a>
+            <a href="developer-guide.html" class="nav-link" data-page="developer-guide">Developer Guide</a>
+            <a href="code-walkthrough.html" class="nav-link" data-page="code-walkthrough">Code Walkthrough</a>
+            <a href="file-guide.html" class="nav-link" data-page="file-guide">File Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Integration</div>
+            <a href="gateway-tools-guide.html" class="nav-link" data-page="gateway-tools-guide">Gateway Tools Guide</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Operations</div>
+            <a href="operational-guide.html" class="nav-link" data-page="operational-guide">Operational Guide</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-content">
+                <h1>Operational Guide</h1>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="content">
+<h1>Operational Guide</h1>
+<h2>Overview</h2>
+<p><strong>What this document is:</strong> Your day-to-day operations manual for running the Security Agent in production. Think of it as the instruction manual for keeping the agent healthy and fixing problems when they occur.</p>
+<p><strong>Who should read this:</strong> DevOps engineers, SREs, and anyone responsible for monitoring and maintaining the Security Agent in production.</p>
+<p><strong>What you'll find here:</strong></p>
+<ul>
+<li>How to deploy updates</li>
+<li>What metrics to watch</li>
+<li>How to troubleshoot common problems</li>
+<li>Backup and recovery procedures</li>
+<li>Scaling guidelines</li>
+</ul>
+<p><strong>Quick reference:</strong> Jump to the Troubleshooting section if something is broken right now. Otherwise, start with Monitoring to set up your dashboards.</p>
+<h2>Deployment</h2>
+<p><strong>What this section covers:</strong> How to deploy the Security Agent and push updates to production.</p>
+<p><strong>When to use this:</strong> During initial setup, when deploying code changes, or when updating configuration.</p>
+<p><strong>Prerequisites:</strong> You need AWS CLI configured, Terraform installed, and appropriate AWS permissions (see IAM policies in installation guide).</p>
+<h3>Initial Deployment</h3>
+<p><strong>What this does:</strong> Sets up the Security Agent from scratch in a new AWS environment.</p>
+<p><strong>Time required:</strong> 15-20 minutes for infrastructure, 5-10 minutes for container deployment.</p>
+<p><strong>What happens:</strong></p>
+<ol>
+<li>Terraform creates all AWS resources (VPC, DynamoDB, IAM roles, etc.)</li>
+<li>Docker builds the container image with your code</li>
+<li>Image is pushed to ECR (AWS's container registry)</li>
+<li>AgentCore Runtime pulls the image and starts the service</li>
+</ol>
+<p><strong>Important:</strong> Run <code>terraform plan</code> first to see what will be created. Never run <code>terraform apply</code> in production without reviewing the plan.</p>
+<pre><code>
+# 1. Deploy infrastructure
+cd terraform
+terraform init
+terraform apply -var=&quot;environment=prod&quot;
+
+# 2. Build and push container
+ECR_URL=$(terraform output -raw ecr_repository_url)
+docker build -t security-agent:latest -f docker/Dockerfile .
+docker tag security-agent:latest $ECR_URL:latest
+docker push $ECR_URL:latest
+</code></pre>
+<h3>Updates</h3>
+<p><strong>What this does:</strong> Deploys new code or configuration changes to an existing agent.</p>
+<p><strong>When to use this:</strong> After fixing bugs, adding features, or changing configuration.</p>
+<p><strong>Deployment strategy:</strong> The agent uses rolling updates - new containers start before old ones stop, ensuring zero downtime.</p>
+<p><strong>Rollback:</strong> If something goes wrong, push the previous container image tag to roll back instantly.</p>
+<pre><code>
+# Update agent code
+docker build -t security-agent:v1.1.0 -f docker/Dockerfile .
+docker tag security-agent:v1.1.0 $ECR_URL:v1.1.0
+docker push $ECR_URL:v1.1.0
+
+# Update Terraform if needed
+terraform plan
+terraform apply
+</code></pre>
+<h2>Monitoring</h2>
+<p><strong>What this section covers:</strong> How to watch the agent's health and performance in real-time.</p>
+<p><strong>Why monitoring matters:</strong> Problems caught early are easier to fix. Good monitoring helps you spot issues before customers are affected.</p>
+<p><strong>What to monitor:</strong> Response times, error rates, and resource usage. Set up alerts so you're notified when something goes wrong.</p>
+<p><strong>Tools you'll use:</strong> AWS CloudWatch for metrics and logs, CloudWatch Alarms for notifications.</p>
+<h3>CloudWatch Metrics</h3>
+<p><strong>What these metrics tell you:</strong> The health and performance of your Security Agent.</p>
+<p><strong>How to read the table:</strong></p>
+<ul>
+<li><strong>Invocations</strong>: How many times the agent was called (higher = more usage)</li>
+<li><strong>Duration</strong>: How long requests take (lower = faster)</li>
+<li><strong>Errors</strong>: Failed requests (should be near zero)</li>
+<li><strong>Throttles</strong>: Requests rejected due to rate limits (should be near zero)</li>
+<li><strong>ContainerCount</strong>: How many agent containers are running (should match your desired count)</li>
+</ul>
+<p><strong>Setting up dashboards:</strong> Create a CloudWatch dashboard with these metrics so you can see everything at a glance.</p>
+<p><strong>When to worry:</strong></p>
+<ul>
+<li>Duration > 5 seconds: Agent is slow, investigate Bedrock or DynamoDB performance</li>
+<li>Errors > 1%: Something is broken, check logs immediately</li>
+<li>ContainerCount = 0: Agent is down, critical issue</li>
+</ul>
+<p>Key metrics to monitor:</p>
+<table>
+<thead><tr>
+<th>Metric</th>
+<th>Description</th>
+<th>Threshold</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Invocations</td>
+<td>Total service invocations</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Duration</td>
+<td>Processing time</td>
+<td>< 5s</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td>Failed invocations</td>
+<td>< 1%</td>
+</tr>
+<tr>
+<td>Throttles</td>
+<td>Rate-limited requests</td>
+<td>< 0.1%</td>
+</tr>
+<tr>
+<td>ContainerCount</td>
+<td>Running containers</td>
+<td>>= 1</td>
+</tr>
+<h3>CloudWatch Alarms</h3>
+<p><strong>What this does:</strong> Automatically notifies you (via email, SMS, or Slack) when something goes wrong.</p>
+<p><strong>How to use it:</strong> Run this command once to create the alarm. It will monitor the error rate and alert you if it gets too high.</p>
+<p><strong>Customization:</strong> Change <code>--threshold 10</code> to adjust sensitivity (lower = more sensitive). Change <code>--evaluation-periods 2</code> to require multiple bad readings before alerting (reduces false alarms).</p>
+<p><strong>Best practice:</strong> Create alarms for all critical metrics, not just errors. Set up an SNS topic to send notifications to your team's communication channel.</p>
+<pre><code>
+# Create alarm for high error rate
+aws cloudwatch put-metric-alarm \
+  --alarm-name &quot;SecurityAgent-HighErrorRate&quot; \
+  --metric-name &quot;Errors&quot; \
+  --namespace &quot;AWS/AgentCore&quot; \
+  --statistic &quot;Sum&quot; \
+  --period 300 \
+  --threshold 10 \
+  --comparison-operator &quot;GreaterThanThreshold&quot; \
+  --evaluation-periods 2 \
+  --dimensions Name=ServiceName,Value=security-agent-prod
+</code></pre>
+<h3>Log Analysis</h3>
+<p><strong>What logs contain:</strong> Detailed information about every request, including errors, warnings, and debug information.</p>
+<p><strong>How to use logs:</strong> Start here when troubleshooting. Logs show you exactly what the agent was doing when something went wrong.</p>
+<p><strong>Log retention:</strong> Logs are kept for 30 days by default (configurable in Terraform). Export important logs to S3 for long-term storage.</p>
+<p><strong>Reading logs:</strong> Each log entry includes timestamp, log level (INFO/ERROR/DEBUG), and message. ERROR logs indicate problems that need attention.</p>
+<pre><code>
+# View recent logs (live stream)
+aws logs tail /aws/agentcore/security-agent-prod --follow
+
+# Search for errors (find all ERROR level logs)
+aws logs filter-log-events \
+  --log-group-name /aws/agentcore/security-agent-prod \
+  --filter-pattern &quot;ERROR&quot;
+
+# Search for specific customer (useful for investigating customer-reported issues)
+aws logs filter-log-events \
+  --log-group-name /aws/agentcore/security-agent-prod \
+  --filter-pattern &quot;CUST-12345&quot;
+</code></pre>
+<h2>Troubleshooting</h2>
+<p><strong>What this section covers:</strong> Solutions to common problems you'll encounter when running the Security Agent.</p>
+<p><strong>How to use this:</strong> When something goes wrong, find the issue that matches your symptoms and follow the diagnostic steps.</p>
+<p><strong>General troubleshooting approach:</strong></p>
+<ol>
+<li>Check CloudWatch logs first (most issues show up in logs)</li>
+<li>Verify service status with AWS CLI commands</li>
+<li>Check recent deployments (did something change?)</li>
+<li>Review CloudWatch metrics for anomalies</li>
+</ol>
+<p><strong>When to escalate:</strong> If these steps don't resolve the issue, gather the diagnostic output and contact your AWS support team.</p>
+<h3>Common Issues</h3>
+<h4>1. Agent Not Responding</h4>
+<p><strong>Symptoms:</strong> Requests timeout, no response from the agent, or connection errors.</p>
+<p><strong>Common causes:</strong> Container crashed, service stopped, or network issues.</p>
+<p><strong>How to diagnose:</strong> Follow these commands in order to narrow down the problem.</p>
+<p><strong>What to look for:</strong></p>
+<ul>
+<li>Service status should be "ACTIVE"</li>
+<li>Container count should match your desired count</li>
+<li>Recent logs should show request processing</li>
+</ul>
+<p><strong>Resolution:</strong> If containers are stopped, check logs for crash reasons. If service is inactive, redeploy using Terraform.</p>
+<pre><code>
+# Check AgentCore service status
+aws agentcore describe-service \
+  --service-name security-agent-prod \
+  --region us-east-1
+
+# Check container status
+aws agentcore list-containers \
+  --service-name security-agent-prod \
+  --region us-east-1
+
+# Check CloudWatch logs
+aws logs tail /aws/agentcore/security-agent-prod --since 1h
+</code></pre>
+<h4>2. High Latency</h4>
+<p><strong>Symptoms:</strong> Requests take longer than 5 seconds to complete.</p>
+<p><strong>Common causes:</strong> Bedrock throttling, DynamoDB throttling, VPC endpoint issues, or insufficient container resources.</p>
+<p><strong>How to diagnose:</strong> Check each potential bottleneck in order.</p>
+<p><strong>What to check:</strong></p>
+<ul>
+<li><strong>Bedrock quotas</strong>: Are you hitting your requests-per-minute limit?</li>
+<li><strong>VPC endpoints</strong>: Are they healthy and responding?</li>
+<li><strong>DynamoDB</strong>: Check for throttled requests in CloudWatch metrics</li>
+<li><strong>Container resources</strong>: Is CPU or memory maxed out?</li>
+</ul>
+<p><strong>Resolution:</strong> </p>
+<ul>
+<li>Request Bedrock quota increase if needed</li>
+<li>Increase DynamoDB capacity or enable auto-scaling</li>
+<li>Add more container instances</li>
+<li>Optimize code to reduce external API calls</li>
+</ul>
+<ul>
+<li>Check Bedrock model availability and quotas</li>
+<li>Review VPC endpoint health</li>
+<li>Check DynamoDB capacity and throttling</li>
+<li>Verify container resource allocation (CPU/Memory)</li>
+<li>Check network latency to VPC endpoints</li>
+</ul>
+<h4>3. Container Image Issues</h4>
+<p><strong>Symptoms:</strong> Service fails to start, or shows "ImagePullBackOff" errors.</p>
+<p><strong>Common causes:</strong> Image doesn't exist in ECR, wrong image tag, or ECR permissions issues.</p>
+<p><strong>How to diagnose:</strong> Verify the image exists and the service is configured correctly.</p>
+<p><strong>What to check:</strong></p>
+<ul>
+<li>Does the image exist in ECR with the correct tag?</li>
+<li>Does the service configuration point to the right image?</li>
+<li>Does the service role have permission to pull from ECR?</li>
+</ul>
+<p><strong>Resolution:</strong> </p>
+<ul>
+<li>Rebuild and push the image if missing</li>
+<li>Update service configuration with correct image URI</li>
+<li>Check IAM permissions for ECR access</li>
+</ul>
+<pre><code>
+# Verify ECR image exists
+aws ecr describe-images \
+  --repository-name security-agent-dev \
+  --image-ids imageTag=latest
+
+# Check AgentCore service configuration
+aws agentcore describe-service \
+  --service-name security-agent-prod \
+  --query &#39;service.containerImage&#39;
+</code></pre>
+<h4>4. Service Endpoint Issues</h4>
+<p><strong>Symptoms:</strong> Can't reach the agent endpoint, DNS resolution fails, or connection refused errors.</p>
+<p><strong>Common causes:</strong> VPC endpoint not configured, security group blocking traffic, or incorrect endpoint URL.</p>
+<p><strong>How to diagnose:</strong> Verify VPC endpoint exists and test connectivity.</p>
+<p><strong>What to check:</strong></p>
+<ul>
+<li>Does the VPC endpoint exist for AgentCore?</li>
+<li>Are security groups allowing traffic?</li>
+<li>Is the endpoint URL correct?</li>
+</ul>
+<p><strong>Resolution:</strong></p>
+<ul>
+<li>Create VPC endpoint if missing</li>
+<li>Update security groups to allow traffic</li>
+<li>Verify endpoint URL from Terraform outputs</li>
+</ul>
+<pre><code>
+# Verify VPC endpoint for AgentCore service
+aws ec2 describe-vpc-endpoints \
+  --filters &quot;Name=service-name,Values=com.amazonaws.us-east-1.agentcore&quot;
+
+# Test connectivity
+aws agentcore invoke-service \
+  --service-name security-agent-prod \
+  --payload &#39;{&quot;mode&quot;: &quot;intent_verification&quot;, &quot;customer_id&quot;: &quot;TEST&quot;, &quot;sms_otp_verified&quot;: true, &quot;customer_intent&quot;: &quot;test&quot;}&#39; \
+  --region us-east-1
+</code></pre>
+<h3>Health Checks</h3>
+<p><strong>What this section covers:</strong> Commands to verify the agent is working correctly.</p>
+<p><strong>When to use:</strong> After deployment, during troubleshooting, or as part of regular monitoring.</p>
+<p><strong>What a healthy response looks like:</strong> Status "approved" or "pending_info", with a risk assessment. Any error response indicates a problem.</p>
+<p><strong>Frequency:</strong> Run health checks after every deployment and include them in your monitoring automation.</p>
+<pre><code>
+# Test AgentCore invocation
+AGENTCORE_ENDPOINT=$(cd terraform &amp;&amp; terraform output -raw agentcore_endpoint)
+
+aws agentcore invoke-service \
+  --service-name security-agent-dev \
+  --region us-east-1 \
+  --payload &#39;{&quot;mode&quot;: &quot;intent_verification&quot;, &quot;customer_id&quot;: &quot;TEST-001&quot;, &quot;sms_otp_verified&quot;: true, &quot;customer_intent&quot;: &quot;balance_inquiry&quot;}&#39; \
+  --output-file test-response.json
+
+cat test-response.json
+
+# Check service status
+aws agentcore describe-service \
+  --service-name security-agent-dev \
+  --region us-east-1
+</code></pre>
+<h2>Backup and Recovery</h2>
+<p><strong>What this section covers:</strong> How to backup agent data and recover from failures.</p>
+<p><strong>What gets backed up:</strong> DynamoDB interaction history (the agent's memory). Container images are already backed up in ECR.</p>
+<p><strong>Recovery time:</strong> DynamoDB restores typically take 10-30 minutes depending on table size.</p>
+<p><strong>Best practice:</strong> Enable point-in-time recovery for continuous backups, and create manual backups before major changes.</p>
+<h3>DynamoDB Backup</h3>
+<p><strong>What this does:</strong> Creates a snapshot of the DynamoDB table containing interaction history.</p>
+<p><strong>When to create backups:</strong></p>
+<ul>
+<li>Before major deployments</li>
+<li>Before schema changes</li>
+<li>As part of regular backup schedule (daily/weekly)</li>
+</ul>
+<p><strong>Retention:</strong> Backups are kept until you delete them. Set up a lifecycle policy to automatically delete old backups.</p>
+<p><strong>How to restore:</strong> Use <code>aws dynamodb restore-table-from-backup</code> with the backup ARN.</p>
+<pre><code>
+# Create on-demand backup
+aws dynamodb create-backup \
+  --table-name security-agent-memory-prod \
+  --backup-name security-agent-backup-$(date +%Y%m%d)
+
+# List backups
+aws dynamodb list-backups --table-name security-agent-memory-prod
+</code></pre>
+<h3>Disaster Recovery</h3>
+<p><strong>What this covers:</strong> Built-in resilience features that protect against failures.</p>
+<p><strong>How it works:</strong></p>
+<ol>
+<li><strong>Point-in-time recovery</strong>: Restore DynamoDB to any point in the last 35 days</li>
+<li><strong>Multi-AZ deployment</strong>: Agent runs in multiple availability zones automatically</li>
+<li><strong>ECR replication</strong>: Container images are replicated across regions (if configured)</li>
+</ol>
+<p><strong>Recovery scenarios:</strong></p>
+<ul>
+<li><strong>Single container failure</strong>: AgentCore automatically restarts it</li>
+<li><strong>AZ failure</strong>: Traffic automatically routes to healthy AZs</li>
+<li><strong>Data corruption</strong>: Restore DynamoDB from point-in-time recovery</li>
+<li><strong>Region failure</strong>: Failover to replicated region (requires cross-region setup)</li>
+</ul>
+<p><strong>RTO/RPO:</strong></p>
+<ul>
+<li>Recovery Time Objective: < 5 minutes for container failures, < 30 minutes for data recovery</li>
+<li>Recovery Point Objective: < 5 minutes with point-in-time recovery</li>
+</ul>
+<ol>
+<li>Point-in-time recovery enabled on DynamoDB</li>
+<li>Multi-AZ deployment for high availability</li>
+<li>ECR image replication for container recovery</li>
+</ol>
+<h2>Scaling</h2>
+<p><strong>What this section covers:</strong> How the agent scales to handle increased load.</p>
+<p><strong>Good news:</strong> AgentCore handles most scaling automatically. You just need to monitor and adjust limits.</p>
+<p><strong>When to scale:</strong> When you see increased latency, throttling errors, or approaching service quotas.</p>
+<p><strong>Cost consideration:</strong> More capacity = higher costs. Monitor usage to find the right balance.</p>
+<h3>Automatic Scaling</h3>
+<p><strong>What this means:</strong> AgentCore automatically adds/removes containers based on load.</p>
+<p><strong>What you need to monitor:</strong> These metrics tell you if automatic scaling is working properly.</p>
+<p><strong>Warning signs:</strong></p>
+<ul>
+<li><strong>High concurrent executions</strong>: Approaching your account limit</li>
+<li><strong>Throttling events</strong>: Requests being rejected due to capacity</li>
+<li><strong>Frequent cold starts</strong>: Containers starting from scratch (slower response)</li>
+</ul>
+<p><strong>What to do:</strong> If you see these issues, request quota increases or optimize your code to reduce resource usage.</p>
+<p>AgentCore runtime handles scaling automatically. Monitor:</p>
+<ul>
+<li>Concurrent executions</li>
+<li>Throttling events</li>
+<li>Cold start frequency</li>
+</ul>
+<h3>Manual Adjustments</h3>
+<p><strong>What this does:</strong> Changes agent configuration parameters like memory and timeout.</p>
+<p><strong>When to use:</strong> When automatic scaling isn't enough, or you need to optimize resource allocation.</p>
+<p><strong>Common adjustments:</strong></p>
+<ul>
+<li>Increase memory if seeing out-of-memory errors</li>
+<li>Increase timeout if complex requests are timing out</li>
+<li>Adjust concurrency limits to control costs</li>
+</ul>
+<p><strong>How to apply:</strong> Run Terraform apply with new values. This triggers a rolling update with zero downtime.</p>
+<pre><code>
+# Update agent configuration
+terraform apply -var=&quot;agent_memory_size=2048&quot; -var=&quot;agent_timeout=600&quot;
+</code></pre>
+<h2>Security Operations</h2>
+<p><strong>What this section covers:</strong> Security-related operational tasks like auditing and credential rotation.</p>
+<p><strong>Why this matters:</strong> Security isn't just about the code - operational security practices are equally important.</p>
+<p><strong>Compliance:</strong> Many regulations require audit logs and regular credential rotation. These procedures help you stay compliant.</p>
+<h3>Audit Logs</h3>
+<p><strong>What this does:</strong> Retrieves a history of all agent invocations from CloudTrail.</p>
+<p><strong>When to use:</strong> During security audits, incident investigations, or compliance reporting.</p>
+<p><strong>What you'll see:</strong> Who called the agent, when, from where, and with what parameters.</p>
+<p><strong>Retention:</strong> CloudTrail logs are kept for 90 days by default. Export to S3 for longer retention.</p>
+<p><strong>Privacy note:</strong> Audit logs may contain customer data. Handle them according to your data protection policies.</p>
+<pre><code>
+# Query CloudTrail for agent invocations
+aws cloudtrail lookup-events \
+  --lookup-attributes AttributeKey=EventName,AttributeValue=InvokeAgent \
+  --start-time $(date -u -d &#39;24 hours ago&#39; +%Y-%m-%dT%H:%M:%SZ)
+</code></pre>
+<h3>Rotate Credentials</h3>
+<p><strong>What this does:</strong> Updates credentials for external systems (Salesforce, Confluence, etc.).</p>
+<p><strong>When to do this:</strong> </p>
+<ul>
+<li>Every 90 days (best practice)</li>
+<li>When an employee with access leaves</li>
+<li>After a security incident</li>
+<li>When credentials are accidentally exposed</li>
+</ul>
+<p><strong>How it works:</strong></p>
+<ol>
+<li>Generate new credentials in the external system</li>
+<li>Update the secret in AWS Secrets Manager</li>
+<li>Redeploy the agent (it will pick up new credentials)</li>
+<li>Verify connectivity to external systems</li>
+<li>Revoke old credentials in the external system</li>
+</ol>
+<p><strong>Zero downtime:</strong> The agent continues using old credentials until the new container starts, then switches to new credentials.</p>
+<ol>
+<li>Update SSM parameters</li>
+<li>Redeploy agent container</li>
+<li>Verify connectivity</li>
+</ol>
+<h2>Maintenance Windows</h2>
+<p><strong>What this section covers:</strong> Recommended schedule for routine maintenance tasks.</p>
+<p><strong>Why schedules matter:</strong> Regular maintenance prevents issues before they become problems.</p>
+<p><strong>Flexibility:</strong> Adjust frequencies based on your organization's needs and risk tolerance.</p>
+<p><strong>Automation:</strong> Consider automating these tasks with Lambda functions or scheduled scripts.</p>
+<p>Recommended maintenance schedule:</p>
+<tr>
+<td>Task</td>
+<td>Frequency</td>
+<td>Duration</td>
+</tr>
+<tr>
+<td>------</td>
+<td>-----------</td>
+<td>----------</td>
+</tr>
+<tr>
+<td>Log review</td>
+<td>Daily</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td>Metric review</td>
+<td>Weekly</td>
+<td>30 min</td>
+</tr>
+<tr>
+<td>Security patches</td>
+<td>Monthly</td>
+<td>1 hour</td>
+</tr>
+<tr>
+<td>Full backup verification</td>
+<td>Quarterly</td>
+<td>2 hours</td>
+</tr>
+<p><strong>Task details:</strong></p>
+<ul>
+<li><strong>Log review</strong>: Check for errors, warnings, and unusual patterns</li>
+<li><strong>Metric review</strong>: Analyze trends, identify optimization opportunities</li>
+<li><strong>Security patches</strong>: Update dependencies, apply AWS security updates</li>
+<li><strong>Backup verification</strong>: Test restore procedures to ensure backups work</li>
+<tr>
+<td>Full backup verification</td>
+<td>Quarterly</td>
+<td>2 hours</td>
+</tr>
+</ol>
+</tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Highlight current page in navigation
+        const currentPage = window.location.pathname.split('/').pop().replace('.html', '');
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            if (link.getAttribute('data-page') === currentPage) {
+                link.classList.add('active');
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 1024 && 
+                !sidebar.contains(event.target) && 
+                !toggle.contains(event.target) &&
+                sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>
