@@ -27,6 +27,6 @@ security-agent/
 
 ## Quick Start
 
-See [Installation Guide](docs/installation-guide.md) for setup instructions.
+See [Installation Guide](docs/installation-guide.html) for setup instructions.
 
 
